@@ -1,0 +1,30 @@
+# Ignore IntelliJ IDEA/Android Studio specific files
+*.iml
+.idea/
+.idea/*
+
+# Ignore Gradle files
+.gradle/
+*.gradle
+gradle-app.setting
+
+# Ignore local configuration
+/local.properties
+*.keystore
+key.properties
+
+# Ignore build output
+/build/
+.cxx/
+.externalNativeBuild/
+
+# Ignore temporary files
+.DS_Store
+captures/
+*.log
+
+# Ignore benchmark data
+benchmarkData/
+
+# Ignore generated code (Jetpack Compose, kapt, etc.)
+/build/generated/
