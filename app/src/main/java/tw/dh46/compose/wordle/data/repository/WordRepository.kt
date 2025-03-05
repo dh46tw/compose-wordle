@@ -29,7 +29,7 @@ class WordRepositoryImpl(private val wordsSource: WordSource): WordRepository {
         if (userWord.isEmpty()) {
             return false
         }
-        return wordsSource.getWords().contains(userWord)
+        return wordsSource.getWords().contains(userWord.uppercase())
     }
 
 }
