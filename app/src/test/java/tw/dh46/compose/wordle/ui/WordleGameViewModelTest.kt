@@ -134,4 +134,27 @@ class WordleGameViewModelTest {
             assertEquals(LetterState.CORRECT, it.state)
         }
     }
+
+    @Test
+    fun `onSubmit when currentGuess is in wordList but not match targetWord should update guessesWords and currentRow`() {
+        viewModel.onKeyPressed('H')
+        viewModel.onKeyPressed('E')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('O')
+
+        viewModel.onSubmit()
+
+        assertEquals("", viewModel.gameState.value.currentGuess)
+        assertEquals(1, viewModel.gameState.value.currentRow)
+
+        val word = viewModel.gameState.value.guessesWords[0]
+        assertEquals("HELLO", word.getWord())
+
+        assertEquals(LetterState.ABSENT, word.letters[0].state)
+        assertEquals(LetterState.ABSENT, word.letters[1].state)
+        assertEquals(LetterState.PRESENT, word.letters[2].state)
+        assertEquals(LetterState.CORRECT, word.letters[3].state)
+        assertEquals(LetterState.PRESENT, word.letters[4].state)
+    }
 }

@@ -62,14 +62,12 @@ class WordleGameViewModel @Inject constructor(
 
         if (currentGuess.length < 5) return
 
+        // 完全正確
         if (currentGuess == currentState.targetWord) {
             val guessesWords =
                 currentState.guessesWords.toMutableList()
-            val letterList = currentGuess.toCharArray()
-                .map {
-                    Letter(it, LetterState.CORRECT)
-                }.toList()
-            guessesWords[currentState.currentRow] = Word(letters = letterList)
+
+            guessesWords[currentState.currentRow] = convertGuessWord(currentGuess, currentState.targetWord)
 
             _gameState.update { state ->
                 state.copy(
@@ -77,6 +75,44 @@ class WordleGameViewModel @Inject constructor(
                     guessesWords = guessesWords
                 )
             }
+        } else if (repository.isValidWord(currentGuess)) {
+            val guessesWords = currentState.guessesWords.toMutableList()
+
+            guessesWords[currentState.currentRow] = convertGuessWord(currentGuess, currentState.targetWord)
+
+            _gameState.update { state ->
+                state.copy(
+                    currentRow = state.currentRow + 1,
+                    currentGuess = "",
+                    guessesWords = guessesWords
+                )
+            }
         }
+    }
+
+    private fun convertGuessWord(currentGuess: String, targetWord: String): Word {
+        val targetChars = targetWord.toCharArray()
+
+        val letters = currentGuess.toCharArray()
+            .mapIndexed { index, char ->
+                val state = mapLetterState(targetChars, char, index)
+                Letter(char, state)
+            }.toList()
+
+        return Word(letters)
+    }
+
+    private fun mapLetterState(
+        targetChars: CharArray,
+        char: Char,
+        index: Int
+    ) = if (targetChars.contains(char)) {
+        if (targetChars[index] == char) {
+            LetterState.CORRECT
+        } else {
+            LetterState.PRESENT
+        }
+    } else {
+        LetterState.ABSENT
     }
 }
