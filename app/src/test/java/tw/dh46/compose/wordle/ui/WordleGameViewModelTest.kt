@@ -1,7 +1,9 @@
 package tw.dh46.compose.wordle.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import tw.dh46.compose.wordle.data.model.LetterState
 import tw.dh46.compose.wordle.data.repository.WordRepository
 
 /**
@@ -75,4 +77,61 @@ class WordleGameViewModelTest {
     }
 
     // ----------------------- onSubmit -----------------------
+
+    @Test
+    fun `onSubmit when currentGuess is empty should not do anything`() {
+        // Arrange
+
+        // Act
+        viewModel.onSubmit()
+
+        // Assert
+        assertEquals("", viewModel.gameState.value.currentGuess)
+        assertEquals(0, viewModel.gameState.value.currentRow)
+    }
+
+    @Test
+    fun `onSubmit when currentGuess is less than 5 should not do anything`() {
+        // Arrange
+        viewModel.onKeyPressed('H')
+        viewModel.onKeyPressed('E')
+
+        // Act
+        viewModel.onSubmit()
+
+        // Assert
+        assertEquals("HE", viewModel.gameState.value.currentGuess)
+        assertEquals(0, viewModel.gameState.value.currentRow)
+    }
+
+    @Test
+    fun `onSubmit when currentGuess is not in word lists should do nothing`() {
+        viewModel.onKeyPressed('N')
+        viewModel.onKeyPressed('I')
+        viewModel.onKeyPressed('G')
+        viewModel.onKeyPressed('H')
+        viewModel.onKeyPressed('T')
+
+        viewModel.onSubmit()
+
+        assertEquals("NIGHT", viewModel.gameState.value.currentGuess)
+        assertEquals(0, viewModel.gameState.value.currentRow)
+    }
+
+    @Test
+    fun `onSubmit when currentGuess matches targetWord should finishGame and letter state all equal to correct`() {
+        viewModel.onKeyPressed('W')
+        viewModel.onKeyPressed('O')
+        viewModel.onKeyPressed('R')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('D')
+
+        viewModel.onSubmit()
+
+        assertTrue("isWin is false",viewModel.gameState.value.isWin)
+
+        viewModel.gameState.value.guessesWords[viewModel.gameState.value.currentRow].letters.forEach {
+            assertEquals(LetterState.CORRECT, it.state)
+        }
+    }
 }

@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import tw.dh46.compose.wordle.data.model.GameState
+import tw.dh46.compose.wordle.data.model.Letter
+import tw.dh46.compose.wordle.data.model.LetterState
 import tw.dh46.compose.wordle.data.model.Word
 import tw.dh46.compose.wordle.data.repository.WordRepository
 import javax.inject.Inject
@@ -16,7 +18,7 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class WordleGameViewModel @Inject constructor(
-    repository: WordRepository
+    private val repository: WordRepository
 ) : ViewModel() {
 
     private val _gameState = MutableStateFlow(GameState(
@@ -53,6 +55,28 @@ class WordleGameViewModel @Inject constructor(
     }
 
     fun onSubmit() {
-        TODO("Not yet implemented")
+        val currentState = _gameState.value
+        val currentGuess = currentState.currentGuess
+
+        if (currentGuess.isEmpty()) return
+
+        if (currentGuess.length < 5) return
+
+        if (currentGuess == currentState.targetWord) {
+            val guessesWords =
+                currentState.guessesWords.toMutableList()
+            val letterList = currentGuess.toCharArray()
+                .map {
+                    Letter(it, LetterState.CORRECT)
+                }.toList()
+            guessesWords[currentState.currentRow] = Word(letters = letterList)
+
+            _gameState.update { state ->
+                state.copy(
+                    isWin = true,
+                    guessesWords = guessesWords
+                )
+            }
+        }
     }
 }
