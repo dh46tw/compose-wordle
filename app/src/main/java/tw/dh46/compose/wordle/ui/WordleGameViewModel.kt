@@ -5,6 +5,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import tw.dh46.compose.wordle.data.model.GameState
 import tw.dh46.compose.wordle.data.model.Word
 import tw.dh46.compose.wordle.data.repository.WordRepository
@@ -25,7 +26,17 @@ class WordleGameViewModel @Inject constructor(
     val gameState: StateFlow<GameState> = _gameState.asStateFlow()
 
     fun onKeyPressed(letter: Char) {
-        TODO("Not yet implemented")
+        val currentState = _gameState.value
+
+        val currentGuess = currentState.currentGuess
+
+        if (currentGuess.length == 5) {
+            return
+        }
+
+        _gameState.update { state ->
+            state.copy(currentGuess = currentGuess + letter)
+        }
     }
 
     fun onDelete() {
