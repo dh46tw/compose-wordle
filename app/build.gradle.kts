@@ -62,4 +62,11 @@ dependencies {
     // Hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
+
+    // MockK
+    testImplementation(libs.mockk)
+    // for InstantTaskExecutorRule
+    testImplementation(libs.androidx.arch.core.testing)
+    // for runTest
+    testImplementation(libs.kotlinx.coroutines.test)
 }
