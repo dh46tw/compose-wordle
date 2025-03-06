@@ -50,5 +50,29 @@ class WordleGameViewModelTest {
 
     // ----------------------- onDelete -----------------------
 
+    @Test
+    fun `onDelete when currentGuess is not empty should remove last letter`() {
+        // Arrange
+        viewModel.onKeyPressed('H')
+        viewModel.onKeyPressed('E')
 
+        // Act
+        viewModel.onDelete()
+
+        // Assert
+        assertEquals("H", viewModel.gameState.value.currentGuess)
+    }
+
+    @Test
+    fun `onDelete when currentGuess is empty should not remove any letter`() {
+        // Arrange
+
+        // Act
+        viewModel.onDelete()
+
+        // Assert
+        assertEquals("", viewModel.gameState.value.currentGuess)
+    }
+
+    // ----------------------- onSubmit -----------------------
 }

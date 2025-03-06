@@ -40,7 +40,16 @@ class WordleGameViewModel @Inject constructor(
     }
 
     fun onDelete() {
-        TODO("Not yet implemented")
+        val currentState = _gameState.value
+        val currentGuess = currentState.currentGuess
+
+        if (currentGuess.isEmpty()) {
+            return
+        }
+
+        _gameState.update { state ->
+            state.copy(currentGuess = currentGuess.dropLast(1))
+        }
     }
 
     fun onSubmit() {
