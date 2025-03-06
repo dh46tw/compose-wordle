@@ -1,0 +1,93 @@
+package tw.dh46.compose.wordle.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import tw.dh46.compose.wordle.data.repository.WordRepository
+import tw.dh46.compose.wordle.ui.components.GameBoard
+import tw.dh46.compose.wordle.ui.components.Keyboard
+import tw.dh46.compose.wordle.ui.theme.UnusedColor
+
+/**
+ *  Created by danielhuang on 2025/3/6
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WordleGameScreen(
+    viewModel: WordleGameViewModel
+) {
+    val gameState by viewModel.gameState.collectAsState()
+
+    // 顯示遊戲畫面
+    Scaffold(topBar = {
+        TopAppBar(title = {
+            Text(
+                "Compose Wordle",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }, colors = TopAppBarDefaults.topAppBarColors(containerColor = UnusedColor))
+    }) { padding ->
+        Column(
+            modifier =
+            Modifier
+                .padding(padding)
+                .fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceEvenly
+        ) {
+            Spacer(modifier = Modifier.height(32.dp))
+            GameBoard(
+                guesses = gameState.guessesWords,
+                currentGuess = gameState.currentGuess,
+                currentRow = gameState.currentRow,
+                modifier = Modifier.weight(1f)
+            )
+
+            Keyboard(
+                keyboardState = gameState.keyboardState,
+                onKeyPressed = {
+                    viewModel.onKeyPressed(it)
+                },
+                onDelete = {
+                    viewModel.onDelete()
+                },
+                onSubmit = {
+                    viewModel.onSubmit()
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun WordleGameScreenPreview() {
+    val wordRepository = object : WordRepository {
+        override fun getRandomWord(): String {
+            return "HELLO"
+        }
+
+        override fun isValidWord(userWord: String): Boolean = true
+    }
+    WordleGameScreen(WordleGameViewModel(wordRepository))
+}

@@ -1,6 +1,7 @@
 package tw.dh46.compose.wordle.data.repository
 
 import tw.dh46.compose.wordle.data.source.WordSource
+import javax.inject.Inject
 
 /**
 *  Created by danielhuang on 2025/3/5
@@ -19,7 +20,7 @@ interface WordRepository {
     fun isValidWord(userWord: String): Boolean
 }
 
-class WordRepositoryImpl(private val wordsSource: WordSource): WordRepository {
+class WordRepositoryImpl @Inject constructor(private val wordsSource: WordSource): WordRepository {
 
     override fun getRandomWord(): String {
         return wordsSource.getWords().random()
