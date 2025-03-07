@@ -62,31 +62,24 @@ class WordleGameViewModel @Inject constructor(
 
         if (currentGuess.length < 5) return
 
-        // 完全正確
-        if (currentGuess == currentState.targetWord) {
-            val guessesWords =
-                currentState.guessesWords.toMutableList()
-
-            guessesWords[currentState.currentRow] =
-                convertGuessWord(currentGuess, currentState.targetWord)
-
-            _gameState.update { state ->
-                state.copy(
-                    isWin = true,
-                    guessesWords = guessesWords
-                )
-            }
-        } else if (repository.isValidWord(currentGuess)) {
+        if (repository.isValidWord(currentGuess)) {
             val guessesWords = currentState.guessesWords.toMutableList()
 
-            guessesWords[currentState.currentRow] =
-                convertGuessWord(currentGuess, currentState.targetWord)
+            val guessWord = convertGuessWord(currentGuess, currentState.targetWord)
+            guessesWords[currentState.currentRow] = guessWord
+
+            val draftKeyboard = currentState.keyboardState.toMutableMap()
+            guessWord.letters.forEach { letter ->
+                draftKeyboard[letter.char] = letter.state
+            }
 
             _gameState.update { state ->
                 state.copy(
-                    currentRow = state.currentRow + 1,
+                    isWin = currentGuess == currentState.targetWord,
+                    currentRow = currentState.currentRow + 1,
                     currentGuess = "",
-                    guessesWords = guessesWords
+                    guessesWords = guessesWords,
+                    keyboardState = draftKeyboard
                 )
             }
         }

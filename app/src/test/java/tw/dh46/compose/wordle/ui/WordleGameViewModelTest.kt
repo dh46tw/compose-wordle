@@ -1,6 +1,7 @@
 package tw.dh46.compose.wordle.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tw.dh46.compose.wordle.data.model.LetterState
@@ -139,9 +140,12 @@ class WordleGameViewModelTest {
 
         viewModel.onSubmit()
 
-        assertTrue("isWin is false", viewModel.gameState.value.isWin)
+        val gameState = viewModel.gameState.value
+        assertTrue("isWin is false", gameState.isWin)
 
-        viewModel.gameState.value.guessesWords[viewModel.gameState.value.currentRow].letters.forEach {
+        val lastGuessIndex = gameState.currentRow - 1
+        val lastGuess = gameState.guessesWords[lastGuessIndex]
+        lastGuess.letters.forEach {
             assertEquals(LetterState.CORRECT, it.state)
         }
     }
@@ -192,5 +196,44 @@ class WordleGameViewModelTest {
         assertEquals(LetterState.ABSENT, word.letters[2].state)
         assertEquals(LetterState.CORRECT, word.letters[3].state)
         assertEquals(LetterState.ABSENT, word.letters[4].state)
+    }
+
+    @Test
+    fun `onSubmit when game is in final row and mismatched should set isWin to false`() {
+        // Arrange
+        val viewModel = initViewModel("APPLE")
+
+        // Act
+        for (i in 0 until 6) {
+            viewModel.onKeyPressed('H')
+            viewModel.onKeyPressed('E')
+            viewModel.onKeyPressed('L')
+            viewModel.onKeyPressed('L')
+            viewModel.onKeyPressed('O')
+            viewModel.onSubmit()
+        }
+
+        // Assert
+        assertFalse(viewModel.gameState.value.isWin)
+    }
+
+    @Test
+    fun `onSubmit should update keyboard state correctly`() {
+        // Arrange
+        val viewModel = initViewModel("WORLD")
+
+        // Act
+        viewModel.onKeyPressed('H')
+        viewModel.onKeyPressed('E')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('O')
+        viewModel.onSubmit()
+
+        // Assert
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['H'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['E'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['L'])
+        assertEquals(LetterState.PRESENT, viewModel.gameState.value.keyboardState['O'])
     }
 }
