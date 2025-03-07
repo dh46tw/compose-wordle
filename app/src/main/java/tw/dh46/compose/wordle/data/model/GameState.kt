@@ -19,6 +19,7 @@ data class GameState(
     val guessesWords: List<Word> = List(6) { Word(5) },
     val currentGuess: String = "",
     val isWin: Boolean = false,
+    val isFinished: Boolean = false,
     val keyboardState: Map<Char, LetterState> = ('A'..'Z').associateWith { LetterState.UNUSED }
 )
 

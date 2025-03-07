@@ -148,6 +148,8 @@ class WordleGameViewModelTest {
         lastGuess.letters.forEach {
             assertEquals(LetterState.CORRECT, it.state)
         }
+
+        assertTrue(gameState.isFinished)
     }
 
     @Test
@@ -214,7 +216,9 @@ class WordleGameViewModelTest {
         }
 
         // Assert
-        assertFalse(viewModel.gameState.value.isWin)
+        val gameState = viewModel.gameState.value
+        assertFalse(gameState.isWin)
+        assertTrue(gameState.isFinished)
     }
 
     @Test
@@ -235,5 +239,33 @@ class WordleGameViewModelTest {
         assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['E'])
         assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['L'])
         assertEquals(LetterState.PRESENT, viewModel.gameState.value.keyboardState['O'])
+    }
+
+    // ----------------------- restartGame -----------------------
+
+    @Test
+    fun `restartGame should reset game state`() {
+        // Arrange
+        val viewModel = initViewModel("WORLD")
+        viewModel.onKeyPressed('H')
+        viewModel.onKeyPressed('E')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('O')
+        viewModel.onSubmit()
+
+        // Act
+        viewModel.restartGame()
+
+        // Assert
+        val gameState = viewModel.gameState.value
+        assertEquals("", gameState.currentGuess)
+        assertEquals(0, gameState.currentRow)
+        assertFalse(gameState.isWin)
+        assertFalse(gameState.isFinished)
+
+        gameState.keyboardState.forEach { c, letterState ->
+            assertEquals(LetterState.UNUSED, letterState)
+        }
     }
 }

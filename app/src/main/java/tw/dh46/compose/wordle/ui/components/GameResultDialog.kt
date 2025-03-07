@@ -78,7 +78,7 @@ fun GameResultDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Button(
-                        onClick = onDismiss,
+                        onClick = onPlayAgain,
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
@@ -89,7 +89,8 @@ fun GameResultDialog(
                     }
 
                     Button(
-                        onClick = onPlayAgain, modifier = Modifier
+                        onClick = onPlayAgain,
+                        modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
                         colors = ButtonDefaults.buttonColors().copy(CorrectColor),

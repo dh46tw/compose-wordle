@@ -74,12 +74,14 @@ class WordleGameViewModel @Inject constructor(
             }
 
             _gameState.update { state ->
+                val isWin = currentGuess == currentState.targetWord
                 state.copy(
-                    isWin = currentGuess == currentState.targetWord,
+                    isWin = isWin,
                     currentRow = currentState.currentRow + 1,
                     currentGuess = "",
                     guessesWords = guessesWords,
-                    keyboardState = draftKeyboard
+                    keyboardState = draftKeyboard,
+                    isFinished = isWin || currentState.currentRow == 5
                 )
             }
         }
@@ -161,6 +163,12 @@ class WordleGameViewModel @Inject constructor(
                 result[i] = Letter(char, LetterState.PRESENT)
                 targetCharCountMap[char] = remains - 1
             }
+        }
+    }
+
+    fun restartGame() {
+        _gameState.update {
+            GameState(targetWord = repository.getRandomWord())
         }
     }
 }

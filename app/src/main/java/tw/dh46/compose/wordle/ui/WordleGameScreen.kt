@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import tw.dh46.compose.wordle.data.repository.WordRepository
 import tw.dh46.compose.wordle.ui.components.GameBoard
+import tw.dh46.compose.wordle.ui.components.GameResultDialog
 import tw.dh46.compose.wordle.ui.components.Keyboard
 import tw.dh46.compose.wordle.ui.theme.UnusedColor
 
@@ -46,6 +47,20 @@ fun WordleGameScreen(
             )
         }, colors = TopAppBarDefaults.topAppBarColors(containerColor = UnusedColor))
     }) { padding ->
+        if (gameState.isFinished) {
+            GameResultDialog(
+                onDismiss = {
+                    viewModel.restartGame()
+                },
+                isWon = gameState.isWin,
+                targetWord = gameState.targetWord,
+                attempts = gameState.currentRow,
+                onPlayAgain = {
+                    viewModel.restartGame()
+                }
+            )
+        }
+
         Column(
             modifier =
             Modifier
