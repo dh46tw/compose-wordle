@@ -1,3 +1,10 @@
 <resources>
-    <string name="app_name">compose-wordle-android</string>
+    <string name="app_name">Compose Wordle</string>
+    
+    <string name="how_to_play">遊戲說明</string>
+    <string name="how_to_play_description_1">你有六次機會可以猜一個 5 個字母的單字。</string>
+    <string name="how_to_play_description_2">每猜一次，字磚會根據你的猜測結果更新顏色。</string>
+    <string name="how_to_play_correct_spot">字母 H 在正確的位置上。</string>
+    <string name="how_to_play_correct_in_the_word_but_wrong_spot">"目標單字有字母 R ，但位置不正確。 "</string>
+    <string name="how_to_play_correct_not_in_the_word">目標單字內沒有字母 D 。</string>
 </resources>

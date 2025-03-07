@@ -7,11 +7,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -25,7 +29,6 @@ import tw.dh46.compose.wordle.data.repository.WordRepository
 import tw.dh46.compose.wordle.ui.components.GameBoard
 import tw.dh46.compose.wordle.ui.components.GameResultDialog
 import tw.dh46.compose.wordle.ui.components.Keyboard
-import tw.dh46.compose.wordle.ui.theme.UnusedColor
 
 /**
  *  Created by danielhuang on 2025/3/6
@@ -33,20 +36,41 @@ import tw.dh46.compose.wordle.ui.theme.UnusedColor
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WordleGameScreen(
-    viewModel: WordleGameViewModel
+    viewModel: WordleGameViewModel,
+    goToGuideScreen: () -> Unit,
+    goToSettingScreen: () -> Unit
 ) {
     val gameState by viewModel.gameState.collectAsState()
 
     // 顯示遊戲畫面
     Scaffold(topBar = {
-        TopAppBar(title = {
+        CenterAlignedTopAppBar(title = {
             Text(
-                "Compose Wordle",
+                "Wordle",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
             )
-        }, colors = TopAppBarDefaults.topAppBarColors(containerColor = UnusedColor))
+        }, navigationIcon = {
+            IconButton(onClick = {
+                goToGuideScreen()
+            }) {
+                Icon(
+                    imageVector = Icons.Outlined.Info,
+                    contentDescription = "Info"
+                )
+            }
+        }, actions = {
+            IconButton(onClick = {
+                goToSettingScreen()
+            }) {
+                Icon(
+                    imageVector = Icons.Outlined.Settings,
+                    contentDescription = "Settings"
+                )
+            }
+        })
     }) { padding ->
+
         if (gameState.isFinished) {
             GameResultDialog(
                 onDismiss = {
@@ -104,5 +128,5 @@ fun WordleGameScreenPreview() {
 
         override fun isValidWord(userWord: String): Boolean = true
     }
-    WordleGameScreen(WordleGameViewModel(wordRepository))
+    WordleGameScreen(WordleGameViewModel(wordRepository), {}, {})
 }

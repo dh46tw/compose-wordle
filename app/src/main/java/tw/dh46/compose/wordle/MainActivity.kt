@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             ComposewordleandroidTheme {
                 val viewModel: WordleGameViewModel by viewModels()
-                WordleGameScreen(viewModel)
+                WordleGameScreen(viewModel, {}, {})
             }
         }
     }

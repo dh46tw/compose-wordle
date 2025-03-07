@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Compose Wordle</string>
+    <string name="how_to_play">How to Play</string>
+    <string name="how_to_play_description_1">Guess the 5-letter word in 6 tries</string>
+    <string name="how_to_play_description_2">After each guess, the color of the tiles will change to show how close your guess was to the word.</string>
+    <string name="how_to_play_correct_spot">The letter H is in the word and in the correct spot.</string>
+    <string name="how_to_play_correct_in_the_word_but_wrong_spot">The letter R is in the word but in the wrong spot.</string>
+    <string name="how_to_play_correct_not_in_the_word">The letter D is not in the word in any spot.</string>
+</resources>
