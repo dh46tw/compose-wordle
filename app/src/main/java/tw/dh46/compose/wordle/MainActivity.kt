@@ -4,10 +4,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
+import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
-import tw.dh46.compose.wordle.ui.WordleGameScreen
-import tw.dh46.compose.wordle.ui.WordleGameViewModel
+import tw.dh46.compose.wordle.ui.WordleDestination
+import tw.dh46.compose.wordle.ui.WordleNavHost
 import tw.dh46.compose.wordle.ui.theme.ComposewordleandroidTheme
 
 /**
@@ -23,8 +23,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ComposewordleandroidTheme {
-                val viewModel: WordleGameViewModel by viewModels()
-                WordleGameScreen(viewModel, {}, {})
+                WordleNavHost(
+                    WordleDestination.Game,
+                    navHostController = rememberNavController()
+                )
             }
         }
     }
