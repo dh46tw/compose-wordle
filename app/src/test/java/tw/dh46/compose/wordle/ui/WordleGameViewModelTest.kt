@@ -147,7 +147,7 @@ class WordleGameViewModelTest {
     }
 
     @Test
-    fun `onSubmit when currentGuess is in wordList but not match targetWord should update guessesWords and currentRow`() {
+    fun `onSubmit when guess has duplicate letters but targetWord has only one should mark only one instance`() {
         val viewModel = initViewModel("WORLD")
         viewModel.onKeyPressed('H')
         viewModel.onKeyPressed('E')
@@ -165,8 +165,32 @@ class WordleGameViewModelTest {
 
         assertEquals(LetterState.ABSENT, word.letters[0].state)
         assertEquals(LetterState.ABSENT, word.letters[1].state)
-        assertEquals(LetterState.PRESENT, word.letters[2].state)
+        assertEquals(LetterState.ABSENT, word.letters[2].state)
         assertEquals(LetterState.CORRECT, word.letters[3].state)
         assertEquals(LetterState.PRESENT, word.letters[4].state)
+    }
+
+    @Test
+    fun `onSubmit when targetWord has duplicate letters should mark all matching instances correctly`() {
+        val viewModel = initViewModel("HELLO")
+        viewModel.onKeyPressed('W')
+        viewModel.onKeyPressed('O')
+        viewModel.onKeyPressed('R')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('D')
+
+        viewModel.onSubmit()
+
+        assertEquals("", viewModel.gameState.value.currentGuess)
+        assertEquals(1, viewModel.gameState.value.currentRow)
+
+        val word = viewModel.gameState.value.guessesWords[0]
+        assertEquals("WORLD", word.getWord())
+
+        assertEquals(LetterState.ABSENT, word.letters[0].state)
+        assertEquals(LetterState.PRESENT, word.letters[1].state)
+        assertEquals(LetterState.ABSENT, word.letters[2].state)
+        assertEquals(LetterState.CORRECT, word.letters[3].state)
+        assertEquals(LetterState.ABSENT, word.letters[4].state)
     }
 }

@@ -91,28 +91,40 @@ class WordleGameViewModel @Inject constructor(
     }
 
     private fun convertGuessWord(currentGuess: String, targetWord: String): Word {
+        val result = currentGuess.toCharArray().map { Letter(it, LetterState.ABSENT) }.toMutableList()
         val targetChars = targetWord.toCharArray()
 
-        val letters = currentGuess.toCharArray()
-            .mapIndexed { index, char ->
-                val state = mapLetterState(targetChars, char, index)
-                Letter(char, state)
-            }.toList()
+        val unmatchedCharIndices = mutableListOf<Int>()
 
-        return Word(letters)
-    }
+        // 目標單字的字母數量
+        val targetCharCountMap = targetChars.groupBy { it }.mapValues { it.value.size }.toMutableMap()
 
-    private fun mapLetterState(
-        targetChars: CharArray,
-        char: Char,
-        index: Int
-    ) = if (targetChars.contains(char)) {
-        if (targetChars[index] == char) {
-            LetterState.CORRECT
-        } else {
-            LetterState.PRESENT
+        // 1. 先處理位置正確的（綠色）
+        for (i in targetWord.indices) {
+            val targetChar = targetWord[i]
+            val currentChar = currentGuess[i]
+            if (targetChar == currentChar) {
+                // 位置正確
+                targetCharCountMap[targetChar] = targetCharCountMap.getOrDefault(targetChar, 0) - 1
+                result[i] = Letter(targetChar, LetterState.CORRECT)
+            } else {
+                // 位置不正確
+                unmatchedCharIndices.add(i)
+            }
         }
-    } else {
-        LetterState.ABSENT
+
+        // 2. 處理非正確位置的（黃色與灰色）
+        for (i in unmatchedCharIndices) {
+            val char = currentGuess[i]
+            val remains = targetCharCountMap.getOrDefault(char, 0)
+
+            if (remains > 0) {
+                // 如果目標字母中有這個字母，但
+                result[i] = Letter(char, LetterState.PRESENT)
+                targetCharCountMap[char] = remains - 1
+            }
+        }
+
+        return Word(result)
     }
 }
