@@ -67,7 +67,8 @@ class WordleGameViewModel @Inject constructor(
             val guessesWords =
                 currentState.guessesWords.toMutableList()
 
-            guessesWords[currentState.currentRow] = convertGuessWord(currentGuess, currentState.targetWord)
+            guessesWords[currentState.currentRow] =
+                convertGuessWord(currentGuess, currentState.targetWord)
 
             _gameState.update { state ->
                 state.copy(
@@ -78,7 +79,8 @@ class WordleGameViewModel @Inject constructor(
         } else if (repository.isValidWord(currentGuess)) {
             val guessesWords = currentState.guessesWords.toMutableList()
 
-            guessesWords[currentState.currentRow] = convertGuessWord(currentGuess, currentState.targetWord)
+            guessesWords[currentState.currentRow] =
+                convertGuessWord(currentGuess, currentState.targetWord)
 
             _gameState.update { state ->
                 state.copy(
@@ -91,40 +93,81 @@ class WordleGameViewModel @Inject constructor(
     }
 
     private fun convertGuessWord(currentGuess: String, targetWord: String): Word {
-        val result = currentGuess.toCharArray().map { Letter(it, LetterState.ABSENT) }.toMutableList()
+        val result =
+            currentGuess.toCharArray().map { Letter(it, LetterState.ABSENT) }.toMutableList()
         val targetChars = targetWord.toCharArray()
 
         val unmatchedCharIndices = mutableListOf<Int>()
 
-        // 目標單字的字母數量
-        val targetCharCountMap = targetChars.groupBy { it }.mapValues { it.value.size }.toMutableMap()
+        // 目標單字字母的出現次數
+        val targetCharCountMap =
+            targetChars.groupBy { it }.mapValues { it.value.size }.toMutableMap()
 
-        // 1. 先處理位置正確的（綠色）
+        processCorrectPositions(
+            currentGuess,
+            targetWord,
+            result,
+            targetCharCountMap,
+            unmatchedCharIndices
+        )
+        processIncorrectPositions(currentGuess, result, targetCharCountMap, unmatchedCharIndices)
+
+        return Word(result)
+    }
+
+    /**
+     * 處理位置正確的字母
+     *
+     * @param currentGuess
+     * @param targetWord
+     * @param result
+     * @param targetCharCountMap
+     * @param unmatchedCharIndices
+     */
+    private fun processCorrectPositions(
+        currentGuess: String,
+        targetWord: String,
+        result: MutableList<Letter>,
+        targetCharCountMap: MutableMap<Char, Int>,
+        unmatchedCharIndices: MutableList<Int>
+    ) {
         for (i in targetWord.indices) {
             val targetChar = targetWord[i]
             val currentChar = currentGuess[i]
             if (targetChar == currentChar) {
                 // 位置正確
-                targetCharCountMap[targetChar] = targetCharCountMap.getOrDefault(targetChar, 0) - 1
+                targetCharCountMap[targetChar] =
+                    targetCharCountMap.getOrDefault(targetChar, 0) - 1
                 result[i] = Letter(targetChar, LetterState.CORRECT)
             } else {
                 // 位置不正確
                 unmatchedCharIndices.add(i)
             }
         }
+    }
 
-        // 2. 處理非正確位置的（黃色與灰色）
+    /**
+     * 處理位置不正確的字母
+     *
+     * @param currentGuess
+     * @param result
+     * @param targetCharCountMap
+     * @param unmatchedCharIndices
+     */
+    private fun processIncorrectPositions(
+        currentGuess: String,
+        result: MutableList<Letter>,
+        targetCharCountMap: MutableMap<Char, Int>,
+        unmatchedCharIndices: List<Int>
+    ) {
         for (i in unmatchedCharIndices) {
             val char = currentGuess[i]
             val remains = targetCharCountMap.getOrDefault(char, 0)
 
             if (remains > 0) {
-                // 如果目標字母中有這個字母，但
                 result[i] = Letter(char, LetterState.PRESENT)
                 targetCharCountMap[char] = remains - 1
             }
         }
-
-        return Word(result)
     }
 }
