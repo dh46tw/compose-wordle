@@ -7,29 +7,33 @@ import tw.dh46.compose.wordle.data.model.LetterState
 import tw.dh46.compose.wordle.data.repository.WordRepository
 
 /**
-*  Created by danielhuang on 2025/3/6
-*/
+ *  Created by danielhuang on 2025/3/6
+ */
 class WordleGameViewModelTest {
 
-    private val wordList = listOf("HELLO", "WORLD")
+    private fun initViewModel(
+        targetWord: String,
+        wordList: List<String> = listOf("HELLO", "WORLD")
+    ): WordleGameViewModel {
+        val fakeRepository = object : WordRepository {
+            override fun getRandomWord(): String {
+                return targetWord
+            }
 
-    private val fakeRepository = object : WordRepository {
-        override fun getRandomWord(): String {
-            return wordList[1]
+            override fun isValidWord(userWord: String): Boolean {
+                return wordList.contains(userWord)
+            }
         }
 
-        override fun isValidWord(userWord: String): Boolean {
-            return wordList.contains(userWord)
-        }
+        return WordleGameViewModel(fakeRepository)
     }
-
-    private val viewModel = WordleGameViewModel(fakeRepository)
 
     // ----------------------- onKeyPressed -----------------------
 
     @Test
     fun `onKeyPressed when currentGuess is not full should add letter to currentGuess`() {
         // Arrange
+        val viewModel = initViewModel("WORLD")
 
         // Act
         viewModel.onKeyPressed('L')
@@ -40,6 +44,8 @@ class WordleGameViewModelTest {
 
     @Test
     fun `onKeyPressed when currentGuess is full should not add letter to currentGuess`() {
+        val viewModel = initViewModel("WORLD")
+
         viewModel.onKeyPressed('H')
         viewModel.onKeyPressed('H')
         viewModel.onKeyPressed('H')
@@ -55,6 +61,7 @@ class WordleGameViewModelTest {
     @Test
     fun `onDelete when currentGuess is not empty should remove last letter`() {
         // Arrange
+        val viewModel = initViewModel("WORLD")
         viewModel.onKeyPressed('H')
         viewModel.onKeyPressed('E')
 
@@ -68,7 +75,7 @@ class WordleGameViewModelTest {
     @Test
     fun `onDelete when currentGuess is empty should not remove any letter`() {
         // Arrange
-
+        val viewModel = initViewModel("WORLD")
         // Act
         viewModel.onDelete()
 
@@ -81,6 +88,7 @@ class WordleGameViewModelTest {
     @Test
     fun `onSubmit when currentGuess is empty should not do anything`() {
         // Arrange
+        val viewModel = initViewModel("WORLD")
 
         // Act
         viewModel.onSubmit()
@@ -93,6 +101,7 @@ class WordleGameViewModelTest {
     @Test
     fun `onSubmit when currentGuess is less than 5 should not do anything`() {
         // Arrange
+        val viewModel = initViewModel("WORLD")
         viewModel.onKeyPressed('H')
         viewModel.onKeyPressed('E')
 
@@ -106,6 +115,7 @@ class WordleGameViewModelTest {
 
     @Test
     fun `onSubmit when currentGuess is not in word lists should do nothing`() {
+        val viewModel = initViewModel("WORLD")
         viewModel.onKeyPressed('N')
         viewModel.onKeyPressed('I')
         viewModel.onKeyPressed('G')
@@ -120,6 +130,7 @@ class WordleGameViewModelTest {
 
     @Test
     fun `onSubmit when currentGuess matches targetWord should finishGame and letter state all equal to correct`() {
+        val viewModel = initViewModel("WORLD")
         viewModel.onKeyPressed('W')
         viewModel.onKeyPressed('O')
         viewModel.onKeyPressed('R')
@@ -128,7 +139,7 @@ class WordleGameViewModelTest {
 
         viewModel.onSubmit()
 
-        assertTrue("isWin is false",viewModel.gameState.value.isWin)
+        assertTrue("isWin is false", viewModel.gameState.value.isWin)
 
         viewModel.gameState.value.guessesWords[viewModel.gameState.value.currentRow].letters.forEach {
             assertEquals(LetterState.CORRECT, it.state)
@@ -137,6 +148,7 @@ class WordleGameViewModelTest {
 
     @Test
     fun `onSubmit when currentGuess is in wordList but not match targetWord should update guessesWords and currentRow`() {
+        val viewModel = initViewModel("WORLD")
         viewModel.onKeyPressed('H')
         viewModel.onKeyPressed('E')
         viewModel.onKeyPressed('L')
