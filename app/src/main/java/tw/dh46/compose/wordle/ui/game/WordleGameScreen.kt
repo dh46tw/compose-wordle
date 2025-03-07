@@ -1,4 +1,4 @@
-package tw.dh46.compose.wordle.ui
+package tw.dh46.compose.wordle.ui.game
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

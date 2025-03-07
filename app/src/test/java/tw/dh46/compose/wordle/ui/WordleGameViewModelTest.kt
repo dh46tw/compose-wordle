@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import tw.dh46.compose.wordle.data.model.LetterState
 import tw.dh46.compose.wordle.data.repository.WordRepository
+import tw.dh46.compose.wordle.ui.game.WordleGameViewModel
 
 /**
  *  Created by danielhuang on 2025/3/6

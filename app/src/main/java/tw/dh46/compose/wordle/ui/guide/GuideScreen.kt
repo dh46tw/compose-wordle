@@ -1,4 +1,4 @@
-package tw.dh46.compose.wordle.ui
+package tw.dh46.compose.wordle.ui.guide
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

@@ -5,6 +5,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import tw.dh46.compose.wordle.ui.game.WordleGameScreen
+import tw.dh46.compose.wordle.ui.guide.GuideScreen
 
 /**
  *  Created by danielhuang on 2025/3/7

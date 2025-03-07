@@ -1,4 +1,4 @@
-package tw.dh46.compose.wordle.ui
+package tw.dh46.compose.wordle.ui.game
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
