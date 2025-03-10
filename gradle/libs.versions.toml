@@ -39,7 +39,7 @@ androidx-arch-core-testing = { group = "androidx.arch.core", name = "core-testin
 # kotlinx-coroutines-test
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version = "1.9.0" }
 # navigation-compose
-androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose" }
+androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version = "2.8.8" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

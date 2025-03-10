@@ -21,10 +21,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import tw.dh46.compose.wordle.R
 import tw.dh46.compose.wordle.data.repository.WordRepository
 import tw.dh46.compose.wordle.ui.components.GameBoard
 import tw.dh46.compose.wordle.ui.components.GameResultDialog
@@ -46,7 +48,7 @@ fun WordleGameScreen(
     Scaffold(topBar = {
         CenterAlignedTopAppBar(title = {
             Text(
-                "Wordle",
+                stringResource(R.string.app_name),
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -56,7 +58,7 @@ fun WordleGameScreen(
             }) {
                 Icon(
                     imageVector = Icons.Outlined.Info,
-                    contentDescription = "Info"
+                    contentDescription = stringResource(R.string.how_to_play)
                 )
             }
         }, actions = {
@@ -65,7 +67,7 @@ fun WordleGameScreen(
             }) {
                 Icon(
                     imageVector = Icons.Outlined.Settings,
-                    contentDescription = "Settings"
+                    contentDescription = stringResource(R.string.settings)
                 )
             }
         })

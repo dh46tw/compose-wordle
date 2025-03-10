@@ -7,4 +7,9 @@
     <string name="how_to_play_correct_spot">The letter H is in the word and in the correct spot.</string>
     <string name="how_to_play_correct_in_the_word_but_wrong_spot">The letter R is in the word but in the wrong spot.</string>
     <string name="how_to_play_correct_not_in_the_word">The letter D is not in the word in any spot.</string>
+    <string name="settings">Settings</string>
+    <string name="settings_dark_mode">Dark Mode</string>
+    <string name="settings_statistics">Statistics</string>
+    <string name="settings_edit_words">Edit Words</string>
+    <string name="close">Close</string>
 </resources>
