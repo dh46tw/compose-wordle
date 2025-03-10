@@ -68,10 +68,7 @@ class WordleGameViewModel @Inject constructor(
             val guessWord = convertGuessWord(currentGuess, currentState.targetWord)
             guessesWords[currentState.currentRow] = guessWord
 
-            val draftKeyboard = currentState.keyboardState.toMutableMap()
-            guessWord.letters.forEach { letter ->
-                draftKeyboard[letter.char] = letter.state
-            }
+            val draftKeyboard = updateKeyboardState(currentState, guessWord)
 
             _gameState.update { state ->
                 val isWin = currentGuess == currentState.targetWord
@@ -85,6 +82,22 @@ class WordleGameViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    private fun updateKeyboardState(
+        currentState: GameState,
+        guessWord: Word
+    ): MutableMap<Char, LetterState> {
+        val draftKeyboard = currentState.keyboardState.toMutableMap()
+        guessWord.letters.forEach { letter ->
+            // 如果是正確的字母，就不要再變更狀態
+            if (draftKeyboard[letter.char] == LetterState.CORRECT) {
+                return@forEach
+            }
+
+            draftKeyboard[letter.char] = letter.state
+        }
+        return draftKeyboard
     }
 
     private fun convertGuessWord(currentGuess: String, targetWord: String): Word {

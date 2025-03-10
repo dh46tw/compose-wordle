@@ -242,6 +242,32 @@ class WordleGameViewModelTest {
         assertEquals(LetterState.PRESENT, viewModel.gameState.value.keyboardState['O'])
     }
 
+    @Test
+    fun `onSubmit update keyboard should not change correct or present states to absent`() {
+        // Arrange
+        val viewModel = initViewModel("SPITE", listOf("SPITE", "CRANE", "SPEED"))
+
+        // Act
+        viewModel.onKeyPressed('C')
+        viewModel.onKeyPressed('R')
+        viewModel.onKeyPressed('A')
+        viewModel.onKeyPressed('N')
+        viewModel.onKeyPressed('E')
+        viewModel.onSubmit()
+
+        viewModel.onKeyPressed('S')
+        viewModel.onKeyPressed('P')
+        viewModel.onKeyPressed('E')
+        viewModel.onKeyPressed('E')
+        viewModel.onKeyPressed('D')
+        viewModel.onSubmit()
+
+        // Assert
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['E'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['S'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['P'])
+    }
+
     // ----------------------- restartGame -----------------------
 
     @Test
