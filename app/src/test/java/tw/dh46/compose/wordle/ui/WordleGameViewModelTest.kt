@@ -222,10 +222,67 @@ class WordleGameViewModelTest {
         assertTrue(gameState.isFinished)
     }
 
+    // ----------------------- updateKeyboardState -----------------------
+
     @Test
-    fun `onSubmit should update keyboard state correctly`() {
+    fun `init game all keyboard state should be UNUSED`() {
         // Arrange
         val viewModel = initViewModel("WORLD")
+
+        // Assert
+        viewModel.gameState.value.keyboardState.forEach { (c, letterState) ->
+            assertEquals(LetterState.UNUSED, letterState)
+        }
+    }
+
+    @Test
+    fun `onSubmit no letter in target word should update guess letter keyboard state with absent`() {
+        // Arrange
+        val viewModel = initViewModel("WORLD", listOf("WORLD", "FJINK"))
+
+        // Act
+        viewModel.onKeyPressed('F')
+        viewModel.onKeyPressed('J')
+        viewModel.onKeyPressed('I')
+        viewModel.onKeyPressed('N')
+        viewModel.onKeyPressed('K')
+        viewModel.onSubmit()
+
+        // Assert
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['F'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['J'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['I'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['N'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['K'])
+
+        assertEquals(LetterState.UNUSED, viewModel.gameState.value.keyboardState['W'])
+    }
+
+    @Test
+    fun `onSubmit correct should update keyboard correct states`() {
+        // Arrange
+        val viewModel = initViewModel("WORLD", listOf("WORLD", "FJINK"))
+
+        // Act
+        viewModel.onKeyPressed('W')
+        viewModel.onKeyPressed('O')
+        viewModel.onKeyPressed('R')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('D')
+        viewModel.onSubmit()
+
+        // Assert
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['W'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['O'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['R'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['L'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['D'])
+    }
+
+    @Test
+    fun `onSubmit guess with mixed letter matches should update guess letter keyboard state with absent, present and correct`() {
+        // Arrange
+        val viewModel = initViewModel("WORLD", listOf("WORLD", "HELLO"))
 
         // Act
         viewModel.onKeyPressed('H')
@@ -243,29 +300,62 @@ class WordleGameViewModelTest {
     }
 
     @Test
-    fun `onSubmit update keyboard should not change correct or present states to absent`() {
+    fun `onSubmit subsequent guess with upgraded letter states should update guess letter keyboard state with best state`() {
         // Arrange
-        val viewModel = initViewModel("SPITE", listOf("SPITE", "CRANE", "SPEED"))
+        val viewModel = initViewModel("WORLD", listOf("WORLD", "HELLO", "WORMS"))
 
         // Act
-        viewModel.onKeyPressed('C')
-        viewModel.onKeyPressed('R')
-        viewModel.onKeyPressed('A')
-        viewModel.onKeyPressed('N')
+        viewModel.onKeyPressed('H')
         viewModel.onKeyPressed('E')
-        viewModel.onSubmit()
-
-        viewModel.onKeyPressed('S')
-        viewModel.onKeyPressed('P')
-        viewModel.onKeyPressed('E')
-        viewModel.onKeyPressed('E')
-        viewModel.onKeyPressed('D')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('O')
         viewModel.onSubmit()
 
         // Assert
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['E'])
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['S'])
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['P'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['H'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['E'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['L'])
+        assertEquals(LetterState.PRESENT, viewModel.gameState.value.keyboardState['O'])
+
+        // Act
+        viewModel.onKeyPressed('W')
+        viewModel.onKeyPressed('O')
+        viewModel.onKeyPressed('R')
+        viewModel.onKeyPressed('M')
+        viewModel.onKeyPressed('S')
+        viewModel.onSubmit()
+
+        // Assert
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['H'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['E'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['M'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['S'])
+
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['W'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['O'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['R'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['L'])
+    }
+
+    @Test
+    fun `onSubmit guess with duplicate letters should update guess letter keyboard state with aggregated best state`() {
+        // Arrange
+        val viewModel = initViewModel("APPLE", listOf("APPLE", "ALLEY", "WORMS"))
+
+        // Act
+        viewModel.onKeyPressed('A')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('L')
+        viewModel.onKeyPressed('E')
+        viewModel.onKeyPressed('Y')
+        viewModel.onSubmit()
+
+        // Assert
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['A'])
+        assertEquals(LetterState.PRESENT, viewModel.gameState.value.keyboardState['L'])
+        assertEquals(LetterState.PRESENT, viewModel.gameState.value.keyboardState['E'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['Y'])
     }
 
     // ----------------------- restartGame -----------------------

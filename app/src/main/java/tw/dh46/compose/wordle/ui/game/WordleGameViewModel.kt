@@ -91,11 +91,11 @@ class WordleGameViewModel @Inject constructor(
         val draftKeyboard = currentState.keyboardState.toMutableMap()
         guessWord.letters.forEach { letter ->
             // 如果是正確的字母，就不要再變更狀態
-            if (draftKeyboard[letter.char] == LetterState.CORRECT) {
-                return@forEach
+            val currentKeyState = draftKeyboard[letter.char] ?: return@forEach
+            val currentLetterState = letter.state
+            if (currentLetterState.weight > currentKeyState.weight) {
+                draftKeyboard[letter.char] = currentLetterState
             }
-
-            draftKeyboard[letter.char] = letter.state
         }
         return draftKeyboard
     }

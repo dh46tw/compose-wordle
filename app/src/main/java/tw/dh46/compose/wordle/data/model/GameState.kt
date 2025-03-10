@@ -54,9 +54,9 @@ data class Letter(
     val state: LetterState = LetterState.UNUSED
 )
 
-enum class LetterState {
-    UNUSED, // 代表這個字母還沒被使用過
-    CORRECT, // 代表這個字母在答案中，且位置正確
-    PRESENT, // 代表這個字母在答案中，但位置不正確
-    ABSENT // 代表這個字母不在答案中
+enum class LetterState(val weight: Int) {
+    CORRECT(3), // 代表這個字母在答案中，且位置正確
+    PRESENT(2), // 代表這個字母在答案中，但位置不正確
+    ABSENT(1), // 代表這個字母不在答案中
+    UNUSED(0) // 代表這個字母還沒被使用過
 }
