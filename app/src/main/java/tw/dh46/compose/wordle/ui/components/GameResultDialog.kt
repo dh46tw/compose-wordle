@@ -50,6 +50,7 @@ import tw.dh46.compose.wordle.ui.theme.CorrectColor
 @Composable
 fun GameResultDialog(
     gameStatistics: GameStatistics,
+    isFinished: Boolean,
     onDismiss: () -> Unit,
     onPlayAgain: () -> Unit,
     onShare: () -> Unit
@@ -110,7 +111,9 @@ fun GameResultDialog(
                 BarChart(gameStatistics.guessDistribution)
 
                 // 顯示按鈕
-                ButtonsRow(onPlayAgain, onShare)
+                if (isFinished) {
+                    ButtonsRow(onPlayAgain, onShare)
+                }
             }
         }
     }
@@ -218,6 +221,7 @@ fun GameResultDialogPreview() {
             3,
             2
         ),
+        isFinished = true,
         onDismiss = {},
         onPlayAgain = {},
         onShare = {})

@@ -19,8 +19,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -48,7 +52,9 @@ fun WordleGameScreen(
 ) {
     val gameState by viewModel.gameState.collectAsState()
 
-    val gameStatics by viewModel.gameStatistics.collectAsState(GameStatistics())
+    val gameStatics by viewModel.gameStatistics.collectAsState()
+
+    var showStatistics by remember { mutableStateOf(false) }
 
     // 顯示遊戲畫面
     Scaffold(topBar = {
@@ -69,6 +75,14 @@ fun WordleGameScreen(
             }
         }, actions = {
             IconButton(onClick = {
+                showStatistics = true
+            }) {
+                Icon(
+                    painter = painterResource(R.drawable.chart),
+                    contentDescription = stringResource(R.string.settings_statistics)
+                )
+            }
+            IconButton(onClick = {
                 goToSettingScreen()
             }) {
                 Icon(
@@ -79,11 +93,12 @@ fun WordleGameScreen(
         })
     }) { padding ->
 
-        if (gameState.isFinished) {
+        if (gameState.isFinished || showStatistics) {
             GameResultDialog(
                 gameStatics,
+                gameState.isFinished,
                 onDismiss = {
-                    viewModel.restartGame()
+                    showStatistics = false
                 },
                 onPlayAgain = {
                     viewModel.restartGame()
