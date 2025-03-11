@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import tw.dh46.compose.wordle.R
-import tw.dh46.compose.wordle.data.model.GameStatics
+import tw.dh46.compose.wordle.data.model.GameStatistics
 import tw.dh46.compose.wordle.ui.theme.AbsentColor
 import tw.dh46.compose.wordle.ui.theme.CorrectColor
 
@@ -49,7 +49,7 @@ import tw.dh46.compose.wordle.ui.theme.CorrectColor
  */
 @Composable
 fun GameResultDialog(
-    gameStatics: GameStatics,
+    gameStatistics: GameStatistics,
     onDismiss: () -> Unit,
     onPlayAgain: () -> Unit,
     onShare: () -> Unit
@@ -83,19 +83,19 @@ fun GameResultDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     StatsItem(
-                        value = gameStatics.gameCounts,
+                        value = gameStatistics.games,
                         title = stringResource(R.string.statistics_game_count)
                     )
                     StatsItem(
-                        value = gameStatics.winRate,
+                        value = gameStatistics.winRate,
                         title = stringResource(R.string.statistics_win_rate)
                     )
                     StatsItem(
-                        value = gameStatics.winStreak,
+                        value = gameStatistics.winStreak,
                         title = stringResource(R.string.statistics_win_streak)
                     )
                     StatsItem(
-                        value = gameStatics.maxStreak,
+                        value = gameStatistics.maxStreak,
                         title = stringResource(R.string.statistics_max_win_streak)
                     )
                 }
@@ -107,7 +107,7 @@ fun GameResultDialog(
                     fontSize = 16.sp
                 )
 
-                BarChart(gameStatics.guessDistribution)
+                BarChart(gameStatistics.guessDistribution)
 
                 // 顯示按鈕
                 ButtonsRow(onPlayAgain, onShare)
@@ -211,7 +211,7 @@ fun StatsItemPreview() {
 @Composable
 fun GameResultDialogPreview() {
     GameResultDialog(
-        GameStatics(
+        GameStatistics(
             1,
             2,
             listOf(0, 2, 3, 4, 5, 6),

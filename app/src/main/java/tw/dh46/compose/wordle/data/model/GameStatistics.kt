@@ -12,17 +12,13 @@ package tw.dh46.compose.wordle.data.model
  * @property maxStreak Maximum win streak
  * @constructor Create empty Game statics
  */
-data class GameStatics(
-    val wins: Int,
-    val loses: Int,
-    val guessDistribution: List<Int>,
-    val winStreak: Int,
-    val maxStreak: Int
+data class GameStatistics(
+    val wins: Int = 0,
+    val games: Int = 0,
+    val guessDistribution: List<Int> = emptyList(),
+    val winStreak: Int = 0,
+    val maxStreak: Int = 0
 ) {
     val winRate: Int
-        get() = if (wins + loses == 0) 0 else wins / (wins + loses)
-
-
-    val gameCounts: Int
-        get() = wins + loses
+        get() = if (games == 0) 0 else (wins / games) * 100
 }

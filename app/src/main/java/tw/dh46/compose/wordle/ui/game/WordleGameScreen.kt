@@ -26,7 +26,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import tw.dh46.compose.wordle.R
+import tw.dh46.compose.wordle.data.model.GameStatistics
+import tw.dh46.compose.wordle.data.repository.GameStatisticRepository
 import tw.dh46.compose.wordle.data.repository.WordRepository
 import tw.dh46.compose.wordle.ui.components.GameBoard
 import tw.dh46.compose.wordle.ui.components.GameResultDialog
@@ -44,7 +48,7 @@ fun WordleGameScreen(
 ) {
     val gameState by viewModel.gameState.collectAsState()
 
-    val gameStatics by viewModel.gameStatics.collectAsState()
+    val gameStatics by viewModel.gameStatistics.collectAsState(GameStatistics())
 
     // 顯示遊戲畫面
     Scaffold(topBar = {
@@ -133,5 +137,15 @@ fun WordleGameScreenPreview() {
 
         override fun isValidWord(userWord: String): Boolean = true
     }
-    WordleGameScreen(WordleGameViewModel(wordRepository), {}, {})
+
+    val gameStatisticRepository = object : GameStatisticRepository {
+        override fun getGameStatistics(): Flow<GameStatistics> {
+            return flowOf()
+        }
+
+        override suspend fun updateGameStatics(gameStatistics: GameStatistics) {
+            // do nothing
+        }
+    }
+    WordleGameScreen(WordleGameViewModel(wordRepository, gameStatisticRepository), {}, {})
 }

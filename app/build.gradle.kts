@@ -73,4 +73,6 @@ dependencies {
     testImplementation(libs.androidx.arch.core.testing)
     // for runTest
     testImplementation(libs.kotlinx.coroutines.test)
+
+    implementation(libs.androidx.datastore.preferences)
 }
