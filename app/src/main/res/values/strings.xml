@@ -1,17 +1,25 @@
 <resources>
     <string name="app_name">Compose Wordle</string>
-    
+
     <string name="how_to_play">遊戲說明</string>
     <string name="how_to_play_description_1">你有六次機會可以猜一個 5 個字母的單字。</string>
     <string name="how_to_play_description_2">每猜一次，字磚會根據你的猜測結果更新顏色。</string>
     <string name="how_to_play_correct_spot">字母 H 在正確的位置上。</string>
     <string name="how_to_play_correct_in_the_word_but_wrong_spot">"目標單字有字母 R ，但位置不正確。 "</string>
     <string name="how_to_play_correct_not_in_the_word">目標單字內沒有字母 D 。</string>
-    
+
     <string name="settings">設定</string>
     <string name="settings_dark_mode">深色模式</string>
     <string name="settings_statistics">統計資料</string>
     <string name="settings_edit_words">編輯題庫</string>
 
+    <string name="statistics_distribution">猜測分布</string>
+    <string name="statistics_game_count">局數</string>
+    <string name="statistics_win_rate">勝場率</string>
+    <string name="statistics_win_streak">目前連勝</string>
+    <string name="statistics_max_win_streak">最高連勝</string>
+
     <string name="close">關閉</string>
+    <string name="play_again">再玩一次</string>
+    <string name="share">分享</string>
 </resources>

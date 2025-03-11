@@ -1,31 +1,42 @@
 package tw.dh46.compose.wordle.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import tw.dh46.compose.wordle.R
+import tw.dh46.compose.wordle.data.model.GameStatics
+import tw.dh46.compose.wordle.ui.theme.AbsentColor
 import tw.dh46.compose.wordle.ui.theme.CorrectColor
-import tw.dh46.compose.wordle.ui.theme.PresentColor
 
 /**
- *  Created by danielhuang on 2025/3/6
- */
-/**
+ * Created by danielhuang on 2025/3/6
  * 遊戲結果 Dialog
  *
  * @param isWon 是否猜中
@@ -38,17 +49,18 @@ import tw.dh46.compose.wordle.ui.theme.PresentColor
  */
 @Composable
 fun GameResultDialog(
-    isWon: Boolean,
-    targetWord: String,
-    attempts: Int,
+    gameStatics: GameStatics,
     onDismiss: () -> Unit,
-    onPlayAgain: () -> Unit
+    onPlayAgain: () -> Unit,
+    onShare: () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp)
+                .padding(8.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
+            shape = RoundedCornerShape(2.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -58,60 +70,155 @@ fun GameResultDialog(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // 顯示標題
-                val title = if (isWon) "恭喜猜對！" else "可惜沒猜中！"
                 Text(
-                    text = title,
-                    fontSize = 24.sp,
+                    text = stringResource(R.string.settings_statistics),
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
 
-                // 顯示猜測次數
-                val details =
-                    if (isWon) "你在 $attempts 次內猜中了 $targetWord" else "正確答案是 $targetWord"
-                Text(text = details, fontSize = 16.sp, textAlign = TextAlign.Center)
-
-                // 顯示按鈕
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Button(
-                        onClick = onPlayAgain,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        colors = ButtonDefaults.buttonColors().copy(PresentColor),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text(text = "關閉")
-                    }
+                    StatsItem(
+                        value = gameStatics.gameCounts,
+                        title = stringResource(R.string.statistics_game_count)
+                    )
+                    StatsItem(
+                        value = gameStatics.winRate,
+                        title = stringResource(R.string.statistics_win_rate)
+                    )
+                    StatsItem(
+                        value = gameStatics.winStreak,
+                        title = stringResource(R.string.statistics_win_streak)
+                    )
+                    StatsItem(
+                        value = gameStatics.maxStreak,
+                        title = stringResource(R.string.statistics_max_win_streak)
+                    )
+                }
 
-                    Button(
-                        onClick = onPlayAgain,
+                Text(
+                    text = stringResource(R.string.statistics_distribution),
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    fontSize = 16.sp
+                )
+
+                BarChart(gameStatics.guessDistribution)
+
+                // 顯示按鈕
+                ButtonsRow(onPlayAgain, onShare)
+            }
+        }
+    }
+}
+
+@Composable
+fun BarChart(guessDistribution: List<Int>) {
+    val maxCount = guessDistribution.max()
+
+    Column(
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        guessDistribution.forEachIndexed { index, value ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = (index + 1).toString())
+                if (value > 0) {
+                    Text(
+                        text = "$value  ",
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        colors = ButtonDefaults.buttonColors().copy(CorrectColor),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text(text = "再玩一次")
-                    }
+                            .fillMaxWidth(guessDistribution[index] / maxCount.toFloat())
+                            .background(color = AbsentColor),
+                        textAlign = TextAlign.End,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                 }
             }
         }
     }
 }
 
+@Composable
+private fun ButtonsRow(onPlayAgain: () -> Unit, onShare: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Button(
+            onClick = onPlayAgain,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            colors = ButtonDefaults.buttonColors().copy(CorrectColor),
+            shape = RoundedCornerShape(4.dp)
+        ) {
+            Text(text = stringResource(R.string.play_again), textAlign = TextAlign.Center)
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.Default.Refresh,
+                contentDescription = stringResource(R.string.share)
+            )
+        }
+
+        Button(
+            onClick = onShare,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            colors = ButtonDefaults.buttonColors().copy(AbsentColor),
+            shape = RoundedCornerShape(4.dp)
+        ) {
+            Text(text = stringResource(R.string.share))
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.Default.Share,
+                contentDescription = stringResource(R.string.share)
+            )
+        }
+    }
+}
+
+@Composable
+fun StatsItem(value: Int, title: String) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(text = value.toString(), fontSize = 24.sp)
+        Text(text = title, fontSize = 14.sp)
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun StatsItemPreview() {
+    StatsItem(19, "Wins")
+}
+
 @Preview
 @Composable
 fun GameResultDialogPreview() {
     GameResultDialog(
-        isWon = true,
-        targetWord = "HELLO",
-        attempts = 3,
+        GameStatics(
+            1,
+            2,
+            listOf(0, 2, 3, 4, 5, 6),
+            3,
+            2
+        ),
         onDismiss = {},
-        onPlayAgain = {}
-    )
+        onPlayAgain = {},
+        onShare = {})
 }

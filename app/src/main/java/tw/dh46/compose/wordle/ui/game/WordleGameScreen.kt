@@ -44,6 +44,8 @@ fun WordleGameScreen(
 ) {
     val gameState by viewModel.gameState.collectAsState()
 
+    val gameStatics by viewModel.gameStatics.collectAsState()
+
     // 顯示遊戲畫面
     Scaffold(topBar = {
         CenterAlignedTopAppBar(title = {
@@ -75,14 +77,15 @@ fun WordleGameScreen(
 
         if (gameState.isFinished) {
             GameResultDialog(
+                gameStatics,
                 onDismiss = {
                     viewModel.restartGame()
                 },
-                isWon = gameState.isWin,
-                targetWord = gameState.targetWord,
-                attempts = gameState.currentRow,
                 onPlayAgain = {
                     viewModel.restartGame()
+                },
+                onShare = {
+
                 }
             )
         }

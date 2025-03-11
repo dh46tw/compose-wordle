@@ -11,5 +11,14 @@
     <string name="settings_dark_mode">Dark Mode</string>
     <string name="settings_statistics">Statistics</string>
     <string name="settings_edit_words">Edit Words</string>
+
+    <string name="statistics_distribution">Guess Distribution</string>
+    <string name="statistics_game_count">Played</string>
+    <string name="statistics_win_rate">Win %</string>
+    <string name="statistics_win_streak">Current Streak</string>
+    <string name="statistics_max_win_streak">Max Streak</string>
+
     <string name="close">Close</string>
+    <string name="play_again">Play Again</string>
+    <string name="share">Share</string>
 </resources>

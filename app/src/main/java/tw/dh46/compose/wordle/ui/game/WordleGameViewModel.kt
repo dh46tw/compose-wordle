@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import tw.dh46.compose.wordle.data.model.GameState
+import tw.dh46.compose.wordle.data.model.GameStatics
 import tw.dh46.compose.wordle.data.model.Letter
 import tw.dh46.compose.wordle.data.model.LetterState
 import tw.dh46.compose.wordle.data.model.Word
@@ -26,6 +27,9 @@ class WordleGameViewModel @Inject constructor(
         guessesWords = List(6) { Word(5) }
     ))
     val gameState: StateFlow<GameState> = _gameState.asStateFlow()
+
+    private val _gameStatics = MutableStateFlow(GameStatics(1, 10, listOf(0, 0, 0, 0, 0, 0), 1, 1))
+    val gameStatics: StateFlow<GameStatics> = _gameStatics.asStateFlow()
 
     fun onKeyPressed(letter: Char) {
         val currentState = _gameState.value

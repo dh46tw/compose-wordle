@@ -16,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -51,6 +53,8 @@ fun Keyboard(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptic = LocalHapticFeedback.current
+
     val keyRows = listOf(
         "QWERTYUIOP".toList(),
         "ASDFGHJKL".toList(),
@@ -70,17 +74,26 @@ fun Keyboard(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 if (isLastRow) {
-                    KeyboardKey('✓', LetterState.UNUSED, { onSubmit() }, isWide = true)
+                    KeyboardKey('✓', LetterState.UNUSED, {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onSubmit()
+                    }, isWide = true)
                 }
                 chars.forEach { char ->
                     KeyboardKey(
                         key = char,
                         state = keyboardState[char] ?: LetterState.UNUSED,
-                        onClick = { onKeyPressed(it) })
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onKeyPressed(it)
+                        })
                 }
 
                 if (isLastRow) {
-                    KeyboardKey('⌫', LetterState.UNUSED, { onDelete() }, isWide = true)
+                    KeyboardKey('⌫', LetterState.UNUSED, {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onDelete()
+                    }, isWide = true)
                 }
             }
         }
