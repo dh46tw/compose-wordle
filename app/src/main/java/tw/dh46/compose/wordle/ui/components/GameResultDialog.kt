@@ -84,19 +84,19 @@ fun GameResultDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     StatsItem(
-                        value = gameStatistics.games,
+                        value = gameStatistics.games.toString(),
                         title = stringResource(R.string.statistics_game_count)
                     )
                     StatsItem(
-                        value = gameStatistics.winRate,
+                        value = "${gameStatistics.winRate}%",
                         title = stringResource(R.string.statistics_win_rate)
                     )
                     StatsItem(
-                        value = gameStatistics.winStreak,
+                        value = gameStatistics.winStreak.toString(),
                         title = stringResource(R.string.statistics_win_streak)
                     )
                     StatsItem(
-                        value = gameStatistics.maxStreak,
+                        value = gameStatistics.maxStreak.toString(),
                         title = stringResource(R.string.statistics_max_win_streak)
                     )
                 }
@@ -194,12 +194,12 @@ private fun ButtonsRow(onPlayAgain: () -> Unit, onShare: () -> Unit) {
 }
 
 @Composable
-fun StatsItem(value: Int, title: String) {
+fun StatsItem(value: String, title: String) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(text = value.toString(), fontSize = 24.sp)
+        Text(text = value, fontSize = 24.sp)
         Text(text = title, fontSize = 14.sp)
     }
 }
@@ -207,7 +207,7 @@ fun StatsItem(value: Int, title: String) {
 @Preview(showBackground = true)
 @Composable
 fun StatsItemPreview() {
-    StatsItem(19, "Wins")
+    StatsItem("19", "Wins")
 }
 
 @Preview

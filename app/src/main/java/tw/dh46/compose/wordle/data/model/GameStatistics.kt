@@ -1,5 +1,7 @@
 package tw.dh46.compose.wordle.data.model
 
+import kotlin.math.roundToInt
+
 /**
  * Created by danielhuang on 2025/3/10
  *
@@ -20,5 +22,5 @@ data class GameStatistics(
     val maxStreak: Int = 0
 ) {
     val winRate: Int
-        get() = if (games == 0) 0 else (wins / games) * 100
+        get() = if (games == 0) 0 else (wins / games.toFloat()).times(100).roundToInt()
 }
