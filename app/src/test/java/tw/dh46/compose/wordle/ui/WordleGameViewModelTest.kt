@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import tw.dh46.compose.wordle.MainDispatcherRule
+import tw.dh46.compose.wordle.data.model.GameState
 import tw.dh46.compose.wordle.data.model.GameStatistics
 import tw.dh46.compose.wordle.data.model.GameStatus
 import tw.dh46.compose.wordle.data.model.LetterState
@@ -223,7 +224,83 @@ class WordleGameViewModelTest {
         assertEquals(GameStatus.LOST, gameState.status)
     }
 
+    @Test
+    fun `onSubmit when duplicate guess letter exhausts target count by PRESENT should mark extra instance ABSENT`() {
+        val viewModel = initViewModel("APPLE", listOf("APPLE", "ALLEY"))
+        viewModel.typeIn("ALLEY")
+
+        viewModel.onSubmit()
+
+        val states = viewModel.uiState.value.gameState.guessedWords[0].letters.map { it.state }
+        assertEquals(
+            listOf(
+                LetterState.CORRECT,
+                LetterState.PRESENT,
+                LetterState.ABSENT,
+                LetterState.PRESENT,
+                LetterState.ABSENT,
+            ),
+            states
+        )
+    }
+
+    @Test
+    fun `onSubmit when guess matches targetWord on final row should set GameStatus to WON`() {
+        val viewModel = initViewModel("WORLD")
+        repeat(GameState.MAX_ATTEMPTS - 1) {
+            viewModel.typeIn("HELLO")
+            viewModel.onSubmit()
+        }
+
+        viewModel.typeIn("WORLD")
+        viewModel.onSubmit()
+
+        val gameState = viewModel.uiState.value.gameState
+        assertEquals(GameStatus.WON, gameState.status)
+        assertEquals(GameState.MAX_ATTEMPTS, gameState.currentRow)
+    }
+
+    @Test
+    fun `given GameStatus is IN_PROGRESS, when onSubmit loses on final row, then should update game statistics once`() {
+        val fakeStatisticRepository = FakeGameStatisticRepository()
+        val viewModel = initViewModel("WORLD", statisticRepository = fakeStatisticRepository)
+
+        repeat(GameState.MAX_ATTEMPTS) {
+            viewModel.typeIn("HELLO")
+            viewModel.onSubmit()
+        }
+
+        assertEquals(GameStatus.LOST, viewModel.uiState.value.gameState.status)
+        assertEquals(1, fakeStatisticRepository.updateCount)
+    }
+
+    @Test
+    fun `onKeyPressed when game is finished should not add letter to currentGuess`() {
+        val viewModel = initViewModel("WORLD")
+        viewModel.typeIn("WORLD")
+        viewModel.onSubmit()
+
+        viewModel.onKeyPressed('A')
+
+        assertEquals("", viewModel.uiState.value.gameState.currentGuess)
+    }
+
     // ----------------------- updateKeyboardState -----------------------
+
+    @Test
+    fun `onSubmit subsequent guess with weaker letter state should not downgrade keyboard state`() {
+        val viewModel = initViewModel("WORLD", listOf("WORLD", "HELLO", "LUNAR"))
+        viewModel.typeIn("HELLO")
+        viewModel.onSubmit()
+        assertEquals(LetterState.CORRECT, viewModel.uiState.value.gameState.keyboardState['L'])
+
+        viewModel.typeIn("LUNAR")
+        viewModel.onSubmit()
+
+        val guessedL = viewModel.uiState.value.gameState.guessedWords[1].letters[0]
+        assertEquals(LetterState.PRESENT, guessedL.state)
+        assertEquals(LetterState.CORRECT, viewModel.uiState.value.gameState.keyboardState['L'])
+    }
 
     @Test
     fun `init game all keyboard state should be UNUSED`() {
