@@ -1,10 +1,16 @@
 package tw.dh46.compose.wordle.ui
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import tw.dh46.compose.wordle.MainDispatcherRule
+import tw.dh46.compose.wordle.data.model.GameStatistics
 import tw.dh46.compose.wordle.data.model.LetterState
+import tw.dh46.compose.wordle.data.repository.GameStatisticRepository
 import tw.dh46.compose.wordle.data.repository.WordRepository
 import tw.dh46.compose.wordle.ui.game.WordleGameViewModel
 
@@ -12,6 +18,9 @@ import tw.dh46.compose.wordle.ui.game.WordleGameViewModel
  *  Created by danielhuang on 2025/3/6
  */
 class WordleGameViewModelTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
 
     private fun initViewModel(
         targetWord: String,
@@ -27,7 +36,15 @@ class WordleGameViewModelTest {
             }
         }
 
-        return WordleGameViewModel(fakeRepository)
+        val fakeStatisticRepository = object : GameStatisticRepository {
+            override fun getGameStatistics(): Flow<GameStatistics> {
+                return MutableStateFlow(GameStatistics())
+            }
+
+            override suspend fun updateGameStatics(gameStatistics: GameStatistics) {}
+        }
+
+        return WordleGameViewModel(fakeRepository, fakeStatisticRepository)
     }
 
     // ----------------------- onKeyPressed -----------------------
