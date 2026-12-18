@@ -42,14 +42,13 @@ import tw.dh46.compose.wordle.ui.theme.CorrectColor
 /**
  *  Created by danielhuang on 2025/3/6
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WordleGameScreen(
     viewModel: WordleGameViewModel,
     goToGuideScreen: () -> Unit,
     goToSettingScreen: () -> Unit
 ) {
-    val gameUiState by viewModel.gameState.collectAsState()
+    val gameUiState by viewModel.uiState.collectAsState()
 
     val gameStatics by viewModel.gameStatistics.collectAsState()
 
@@ -141,11 +140,13 @@ private fun WordleGameContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
-            TargetWord(gameState.targetWord, gameState.isFinished)
+            if (gameState.isFinished) {
+                TargetWord(gameState.targetWord)
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
             GameBoard(
-                guesses = gameState.guessesWords,
+                guesses = gameState.guessedWords,
                 currentGuess = gameState.currentGuess,
                 currentRow = gameState.currentRow,
                 modifier = Modifier.weight(1f)
@@ -163,9 +164,7 @@ private fun WordleGameContent(
 }
 
 @Composable
-private fun TargetWord(targetWord: String, finished: Boolean) {
-    if (!finished) return
-
+private fun TargetWord(targetWord: String) {
     Box(
         modifier = Modifier
             .background(CorrectColor, RoundedCornerShape(8.dp)),

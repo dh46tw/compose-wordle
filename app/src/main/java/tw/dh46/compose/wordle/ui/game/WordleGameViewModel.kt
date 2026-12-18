@@ -7,11 +7,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tw.dh46.compose.wordle.data.model.GameState
 import tw.dh46.compose.wordle.data.model.GameStatistics
+import tw.dh46.compose.wordle.data.model.GameStatus
 import tw.dh46.compose.wordle.data.model.Letter
 import tw.dh46.compose.wordle.data.model.LetterState
 import tw.dh46.compose.wordle.data.model.Word
@@ -32,9 +34,8 @@ class WordleGameViewModel @Inject constructor(
         GameUiState(
             GameState(
                 targetWord = repository.getRandomWord(),
-                guessesWords = List(6) { Word(5) }
             )))
-    val gameState: StateFlow<GameUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
     private val _gameStatistics = gameStatisticRepository.getGameStatistics().stateIn(
         viewModelScope,
@@ -46,9 +47,11 @@ class WordleGameViewModel @Inject constructor(
     fun onKeyPressed(letter: Char) {
         val currentState = _uiState.value.gameState
 
+        if (currentState.isFinished) return
+
         val currentGuess = currentState.currentGuess
 
-        if (currentGuess.length == 5) {
+        if (currentGuess.length == GameState.LETTER_COUNT) {
             return
         }
 
@@ -74,23 +77,19 @@ class WordleGameViewModel @Inject constructor(
         val currentState = _uiState.value.gameState
         val currentGuess = currentState.currentGuess
 
-        if (currentGuess.isEmpty()) return
-
-        if (currentGuess.length < 5) return
+        if (currentGuess.length < GameState.LETTER_COUNT) return
 
         if (repository.isValidWord(currentGuess)) {
-            val guessesWords = currentState.guessesWords.toMutableList()
+            val guessesWords = currentState.guessedWords.toMutableList()
 
             val guessWord = convertGuessWord(currentGuess, currentState.targetWord)
             guessesWords[currentState.currentRow] = guessWord
 
             val draftKeyboard = updateKeyboardState(currentState, guessWord)
 
-            val isWin = currentGuess == currentState.targetWord
-            val isFinished = isWin || currentState.currentRow == 5
-
-            val dialog = if (isFinished) {
-                updateGameStatics(currentState.currentRow, isWin)
+            val status = resolveGameStatus(currentGuess, currentState)
+            updateGameStatistics(currentState.currentRow, status)
+            val dialog = if (status != GameStatus.IN_PROGRESS) {
                 Dialog.Result(true)
             } else {
                 Dialog.None
@@ -99,12 +98,11 @@ class WordleGameViewModel @Inject constructor(
             _uiState.update { state ->
                 state.copy(
                     gameState = state.gameState.copy(
-                        isWin = isWin,
                         currentRow = currentState.currentRow + 1,
                         currentGuess = "",
-                        guessesWords = guessesWords,
+                        guessedWords = guessesWords,
                         keyboardState = draftKeyboard,
-                        isFinished = isFinished
+                        status = status
                     ),
                     dialog = dialog
                 )
@@ -112,42 +110,30 @@ class WordleGameViewModel @Inject constructor(
         }
     }
 
+    private fun resolveGameStatus(
+        currentGuess: String,
+        currentState: GameState
+    ): GameStatus {
+        val attemptsUsed = currentState.currentRow + 1
+        return when {
+            currentGuess == currentState.targetWord -> GameStatus.WON
+            attemptsUsed < GameState.MAX_ATTEMPTS -> GameStatus.IN_PROGRESS
+            else -> GameStatus.LOST
+        }
+    }
+
     /**
      * Update game statics
      *
      * @param currentRow
-     * @param win
+     * @param status
      */
-    private fun updateGameStatics(currentRow: Int, win: Boolean) {
+    private fun updateGameStatistics(currentRow: Int, status: GameStatus) {
+        if (status == GameStatus.IN_PROGRESS) return
+
         viewModelScope.launch {
-            val gameStatics = _gameStatistics.value
-            val newGameStatics = gameStatics.copy(
-                wins = gameStatics.wins + if (win) 1 else 0,
-                games = gameStatics.games + 1,
-                winStreak = if (win) gameStatics.winStreak + 1 else 0,
-                maxStreak = if (win && gameStatics.winStreak + 1 > gameStatics.maxStreak) {
-                    gameStatics.winStreak + 1
-                } else {
-                    gameStatics.maxStreak
-                },
-                guessDistribution = updateGuessDistribution(gameStatics, currentRow, win)
-            )
-
-            gameStatisticRepository.updateGameStatics(newGameStatics)
-        }
-    }
-
-    private fun updateGuessDistribution(
-        gameStatics: GameStatistics,
-        currentRow: Int,
-        isWin: Boolean
-    ): List<Int> {
-        return if (isWin) {
-            gameStatics.guessDistribution.toMutableList().apply {
-                this[currentRow] = this[currentRow] + 1
-            }
-        } else {
-            gameStatics.guessDistribution
+            val current = gameStatisticRepository.getGameStatistics().first()
+            gameStatisticRepository.updateGameStatics(current.recordGame(currentRow, status))
         }
     }
 
