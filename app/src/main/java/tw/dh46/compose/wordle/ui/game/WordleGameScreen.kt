@@ -22,9 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,12 +32,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import tw.dh46.compose.wordle.R
-import tw.dh46.compose.wordle.data.model.GameStatistics
-import tw.dh46.compose.wordle.data.repository.GameStatisticRepository
-import tw.dh46.compose.wordle.data.repository.WordRepository
+import tw.dh46.compose.wordle.data.model.GameState
 import tw.dh46.compose.wordle.ui.components.GameBoard
 import tw.dh46.compose.wordle.ui.components.GameResultDialog
 import tw.dh46.compose.wordle.ui.components.Keyboard
@@ -56,13 +49,59 @@ fun WordleGameScreen(
     goToGuideScreen: () -> Unit,
     goToSettingScreen: () -> Unit
 ) {
-    val gameState by viewModel.gameState.collectAsState()
+    val gameUiState by viewModel.gameState.collectAsState()
 
     val gameStatics by viewModel.gameStatistics.collectAsState()
 
-    var showStatistics by remember { mutableStateOf(false) }
+    when (val dialog = gameUiState.dialog) {
+        is Dialog.None -> {
+            // do nothing
+        }
+
+        is Dialog.Result -> {
+            GameResultDialog(
+                gameStatistics = gameStatics,
+                isFinished = dialog.showShareUi,
+                onDismiss = {
+                    viewModel.clearDialog()
+                },
+                onPlayAgain = {
+                    viewModel.restartGame()
+                },
+                onShare = {
+
+                }
+            )
+        }
+    }
 
     // 顯示遊戲畫面
+    WordleGameContent(
+        gameState = gameUiState.gameState,
+        goToSettingScreen = goToSettingScreen,
+        onClickShowGuide = goToGuideScreen,
+        onClickShowStatistics = {
+            viewModel.requestShowStatistics()
+        }, onCharKeyPressed = {
+            viewModel.onKeyPressed(it)
+        }, onDeleteChar = {
+            viewModel.onDelete()
+        }, onSubmit = {
+            viewModel.onSubmit()
+        })
+}
+
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun WordleGameContent(
+    gameState: GameState,
+    goToSettingScreen: () -> Unit = {},
+    onClickShowStatistics: () -> Unit = {},
+    onClickShowGuide: () -> Unit = {},
+    onCharKeyPressed: (Char) -> Unit = {},
+    onDeleteChar: () -> Unit = {},
+    onSubmit: () -> Unit = {}
+) {
     Scaffold(topBar = {
         CenterAlignedTopAppBar(title = {
             Text(
@@ -71,18 +110,14 @@ fun WordleGameScreen(
                 fontWeight = FontWeight.Bold
             )
         }, navigationIcon = {
-            IconButton(onClick = {
-                goToGuideScreen()
-            }) {
+            IconButton(onClick = onClickShowGuide) {
                 Icon(
                     imageVector = Icons.Outlined.Info,
                     contentDescription = stringResource(R.string.how_to_play)
                 )
             }
         }, actions = {
-            IconButton(onClick = {
-                showStatistics = true
-            }) {
+            IconButton(onClick = onClickShowStatistics) {
                 Icon(
                     painter = painterResource(R.drawable.chart),
                     contentDescription = stringResource(R.string.settings_statistics)
@@ -98,28 +133,11 @@ fun WordleGameScreen(
             }
         })
     }) { padding ->
-
-        if (gameState.isFinished || showStatistics) {
-            GameResultDialog(
-                gameStatics,
-                gameState.isFinished,
-                onDismiss = {
-                    showStatistics = false
-                },
-                onPlayAgain = {
-                    viewModel.restartGame()
-                },
-                onShare = {
-
-                }
-            )
-        }
-
         Column(
             modifier =
-            Modifier
-                .padding(padding)
-                .fillMaxSize(),
+                Modifier
+                    .padding(padding)
+                    .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
@@ -135,15 +153,9 @@ fun WordleGameScreen(
 
             Keyboard(
                 keyboardState = gameState.keyboardState,
-                onKeyPressed = {
-                    viewModel.onKeyPressed(it)
-                },
-                onDelete = {
-                    viewModel.onDelete()
-                },
-                onSubmit = {
-                    viewModel.onSubmit()
-                },
+                onKeyPressed = onCharKeyPressed,
+                onDelete = onDeleteChar,
+                onSubmit = onSubmit,
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -171,23 +183,8 @@ private fun TargetWord(targetWord: String, finished: Boolean) {
 
 @Preview
 @Composable
-fun WordleGameScreenPreview() {
-    val wordRepository = object : WordRepository {
-        override fun getRandomWord(): String {
-            return "HELLO"
-        }
-
-        override fun isValidWord(userWord: String): Boolean = true
-    }
-
-    val gameStatisticRepository = object : GameStatisticRepository {
-        override fun getGameStatistics(): Flow<GameStatistics> {
-            return flowOf()
-        }
-
-        override suspend fun updateGameStatics(gameStatistics: GameStatistics) {
-            // do nothing
-        }
-    }
-    WordleGameScreen(WordleGameViewModel(wordRepository, gameStatisticRepository), {}, {})
+fun WordleGameContentPreview() {
+    WordleGameContent(
+        gameState = GameState(),
+    )
 }

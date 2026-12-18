@@ -28,11 +28,13 @@ class WordleGameViewModel @Inject constructor(
     private val gameStatisticRepository: GameStatisticRepository
 ) : ViewModel() {
 
-    private val _gameState = MutableStateFlow(GameState(
-        targetWord = repository.getRandomWord(),
-        guessesWords = List(6) { Word(5) }
-    ))
-    val gameState: StateFlow<GameState> = _gameState.asStateFlow()
+    private val _uiState = MutableStateFlow(
+        GameUiState(
+            GameState(
+                targetWord = repository.getRandomWord(),
+                guessesWords = List(6) { Word(5) }
+            )))
+    val gameState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
     private val _gameStatistics = gameStatisticRepository.getGameStatistics().stateIn(
         viewModelScope,
@@ -42,7 +44,7 @@ class WordleGameViewModel @Inject constructor(
     val gameStatistics: StateFlow<GameStatistics> = _gameStatistics
 
     fun onKeyPressed(letter: Char) {
-        val currentState = _gameState.value
+        val currentState = _uiState.value.gameState
 
         val currentGuess = currentState.currentGuess
 
@@ -50,26 +52,26 @@ class WordleGameViewModel @Inject constructor(
             return
         }
 
-        _gameState.update { state ->
-            state.copy(currentGuess = currentGuess + letter)
+        _uiState.update { state ->
+            state.copy(gameState = state.gameState.copy(currentGuess = currentGuess + letter))
         }
     }
 
     fun onDelete() {
-        val currentState = _gameState.value
+        val currentState = _uiState.value.gameState
         val currentGuess = currentState.currentGuess
 
         if (currentGuess.isEmpty()) {
             return
         }
 
-        _gameState.update { state ->
-            state.copy(currentGuess = currentGuess.dropLast(1))
+        _uiState.update { state ->
+            state.copy(gameState = state.gameState.copy(currentGuess = currentGuess.dropLast(1)))
         }
     }
 
     fun onSubmit() {
-        val currentState = _gameState.value
+        val currentState = _uiState.value.gameState
         val currentGuess = currentState.currentGuess
 
         if (currentGuess.isEmpty()) return
@@ -87,18 +89,24 @@ class WordleGameViewModel @Inject constructor(
             val isWin = currentGuess == currentState.targetWord
             val isFinished = isWin || currentState.currentRow == 5
 
-            if (isFinished) {
+            val dialog = if (isFinished) {
                 updateGameStatics(currentState.currentRow, isWin)
+                Dialog.Result(true)
+            } else {
+                Dialog.None
             }
 
-            _gameState.update { state ->
+            _uiState.update { state ->
                 state.copy(
-                    isWin = isWin,
-                    currentRow = currentState.currentRow + 1,
-                    currentGuess = "",
-                    guessesWords = guessesWords,
-                    keyboardState = draftKeyboard,
-                    isFinished = isFinished
+                    gameState = state.gameState.copy(
+                        isWin = isWin,
+                        currentRow = currentState.currentRow + 1,
+                        currentGuess = "",
+                        guessesWords = guessesWords,
+                        keyboardState = draftKeyboard,
+                        isFinished = isFinished
+                    ),
+                    dialog = dialog
                 )
             }
         }
@@ -239,8 +247,23 @@ class WordleGameViewModel @Inject constructor(
     }
 
     fun restartGame() {
-        _gameState.update {
-            GameState(targetWord = repository.getRandomWord())
+        _uiState.update { state ->
+            state.copy(
+                gameState = GameState(targetWord = repository.getRandomWord()),
+                dialog = Dialog.None
+            )
+        }
+    }
+
+    fun requestShowStatistics() {
+        _uiState.update { state ->
+            state.copy(dialog = Dialog.Result(false))
+        }
+    }
+
+    fun clearDialog() {
+        _uiState.update { state ->
+            state.copy(dialog = Dialog.None)
         }
     }
 }

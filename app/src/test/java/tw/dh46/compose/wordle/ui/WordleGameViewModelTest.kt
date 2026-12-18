@@ -12,6 +12,7 @@ import tw.dh46.compose.wordle.data.model.GameStatistics
 import tw.dh46.compose.wordle.data.model.LetterState
 import tw.dh46.compose.wordle.data.repository.GameStatisticRepository
 import tw.dh46.compose.wordle.data.repository.WordRepository
+import tw.dh46.compose.wordle.ui.game.Dialog
 import tw.dh46.compose.wordle.ui.game.WordleGameViewModel
 
 /**
@@ -47,6 +48,12 @@ class WordleGameViewModelTest {
         return WordleGameViewModel(fakeRepository, fakeStatisticRepository)
     }
 
+    private fun WordleGameViewModel.typeIn(word: String) {
+        word.forEach {
+            onKeyPressed(it)
+        }
+    }
+
     // ----------------------- onKeyPressed -----------------------
 
     @Test
@@ -58,21 +65,16 @@ class WordleGameViewModelTest {
         viewModel.onKeyPressed('L')
 
         // Assert
-        assertEquals("L", viewModel.gameState.value.currentGuess)
+        assertEquals("L", viewModel.gameState.value.gameState.currentGuess)
     }
 
     @Test
     fun `onKeyPressed when currentGuess is full should not add letter to currentGuess`() {
         val viewModel = initViewModel("WORLD")
 
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('L')
+        viewModel.typeIn("HHHHHL")
 
-        assertEquals("HHHHH", viewModel.gameState.value.currentGuess)
+        assertEquals("HHHHH", viewModel.gameState.value.gameState.currentGuess)
     }
 
     // ----------------------- onDelete -----------------------
@@ -81,14 +83,13 @@ class WordleGameViewModelTest {
     fun `onDelete when currentGuess is not empty should remove last letter`() {
         // Arrange
         val viewModel = initViewModel("WORLD")
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('E')
+        viewModel.typeIn("HE")
 
         // Act
         viewModel.onDelete()
 
         // Assert
-        assertEquals("H", viewModel.gameState.value.currentGuess)
+        assertEquals("H", viewModel.gameState.value.gameState.currentGuess)
     }
 
     @Test
@@ -99,7 +100,7 @@ class WordleGameViewModelTest {
         viewModel.onDelete()
 
         // Assert
-        assertEquals("", viewModel.gameState.value.currentGuess)
+        assertEquals("", viewModel.gameState.value.gameState.currentGuess)
     }
 
     // ----------------------- onSubmit -----------------------
@@ -113,52 +114,43 @@ class WordleGameViewModelTest {
         viewModel.onSubmit()
 
         // Assert
-        assertEquals("", viewModel.gameState.value.currentGuess)
-        assertEquals(0, viewModel.gameState.value.currentRow)
+        assertEquals("", viewModel.gameState.value.gameState.currentGuess)
+        assertEquals(0, viewModel.gameState.value.gameState.currentRow)
     }
 
     @Test
     fun `onSubmit when currentGuess is less than 5 should not do anything`() {
         // Arrange
         val viewModel = initViewModel("WORLD")
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('E')
+        viewModel.typeIn("HE")
 
         // Act
         viewModel.onSubmit()
 
         // Assert
-        assertEquals("HE", viewModel.gameState.value.currentGuess)
-        assertEquals(0, viewModel.gameState.value.currentRow)
+        assertEquals("HE", viewModel.gameState.value.gameState.currentGuess)
+        assertEquals(0, viewModel.gameState.value.gameState.currentRow)
     }
 
     @Test
     fun `onSubmit when currentGuess is not in word lists should do nothing`() {
         val viewModel = initViewModel("WORLD")
-        viewModel.onKeyPressed('N')
-        viewModel.onKeyPressed('I')
-        viewModel.onKeyPressed('G')
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('T')
+        viewModel.typeIn("NIGHT")
 
         viewModel.onSubmit()
 
-        assertEquals("NIGHT", viewModel.gameState.value.currentGuess)
-        assertEquals(0, viewModel.gameState.value.currentRow)
+        assertEquals("NIGHT", viewModel.gameState.value.gameState.currentGuess)
+        assertEquals(0, viewModel.gameState.value.gameState.currentRow)
     }
 
     @Test
     fun `onSubmit when currentGuess matches targetWord should finishGame and letter state all equal to correct`() {
         val viewModel = initViewModel("WORLD")
-        viewModel.onKeyPressed('W')
-        viewModel.onKeyPressed('O')
-        viewModel.onKeyPressed('R')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('D')
+        viewModel.typeIn("WORLD")
 
         viewModel.onSubmit()
 
-        val gameState = viewModel.gameState.value
+        val gameState = viewModel.gameState.value.gameState
         assertTrue("isWin is false", gameState.isWin)
 
         val lastGuessIndex = gameState.currentRow - 1
@@ -173,18 +165,14 @@ class WordleGameViewModelTest {
     @Test
     fun `onSubmit when guess has duplicate letters but targetWord has only one should mark only one instance`() {
         val viewModel = initViewModel("WORLD")
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('E')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('O')
+        viewModel.typeIn("HELLO")
 
         viewModel.onSubmit()
 
-        assertEquals("", viewModel.gameState.value.currentGuess)
-        assertEquals(1, viewModel.gameState.value.currentRow)
+        assertEquals("", viewModel.gameState.value.gameState.currentGuess)
+        assertEquals(1, viewModel.gameState.value.gameState.currentRow)
 
-        val word = viewModel.gameState.value.guessesWords[0]
+        val word = viewModel.gameState.value.gameState.guessesWords[0]
         assertEquals("HELLO", word.getWord())
 
         assertEquals(LetterState.ABSENT, word.letters[0].state)
@@ -197,18 +185,14 @@ class WordleGameViewModelTest {
     @Test
     fun `onSubmit when targetWord has duplicate letters should mark all matching instances correctly`() {
         val viewModel = initViewModel("HELLO")
-        viewModel.onKeyPressed('W')
-        viewModel.onKeyPressed('O')
-        viewModel.onKeyPressed('R')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('D')
+        viewModel.typeIn("WORLD")
 
         viewModel.onSubmit()
 
-        assertEquals("", viewModel.gameState.value.currentGuess)
-        assertEquals(1, viewModel.gameState.value.currentRow)
+        assertEquals("", viewModel.gameState.value.gameState.currentGuess)
+        assertEquals(1, viewModel.gameState.value.gameState.currentRow)
 
-        val word = viewModel.gameState.value.guessesWords[0]
+        val word = viewModel.gameState.value.gameState.guessesWords[0]
         assertEquals("WORLD", word.getWord())
 
         assertEquals(LetterState.ABSENT, word.letters[0].state)
@@ -225,16 +209,12 @@ class WordleGameViewModelTest {
 
         // Act
         for (i in 0 until 6) {
-            viewModel.onKeyPressed('H')
-            viewModel.onKeyPressed('E')
-            viewModel.onKeyPressed('L')
-            viewModel.onKeyPressed('L')
-            viewModel.onKeyPressed('O')
+            viewModel.typeIn("HELLO")
             viewModel.onSubmit()
         }
 
         // Assert
-        val gameState = viewModel.gameState.value
+        val gameState = viewModel.gameState.value.gameState
         assertFalse(gameState.isWin)
         assertTrue(gameState.isFinished)
     }
@@ -247,7 +227,7 @@ class WordleGameViewModelTest {
         val viewModel = initViewModel("WORLD")
 
         // Assert
-        viewModel.gameState.value.keyboardState.forEach { (c, letterState) ->
+        viewModel.gameState.value.gameState.keyboardState.forEach { (c, letterState) ->
             assertEquals(LetterState.UNUSED, letterState)
         }
     }
@@ -258,21 +238,17 @@ class WordleGameViewModelTest {
         val viewModel = initViewModel("WORLD", listOf("WORLD", "FJINK"))
 
         // Act
-        viewModel.onKeyPressed('F')
-        viewModel.onKeyPressed('J')
-        viewModel.onKeyPressed('I')
-        viewModel.onKeyPressed('N')
-        viewModel.onKeyPressed('K')
+        viewModel.typeIn("FJINK")
         viewModel.onSubmit()
 
         // Assert
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['F'])
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['J'])
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['I'])
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['N'])
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['K'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['F'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['J'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['I'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['N'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['K'])
 
-        assertEquals(LetterState.UNUSED, viewModel.gameState.value.keyboardState['W'])
+        assertEquals(LetterState.UNUSED, viewModel.gameState.value.gameState.keyboardState['W'])
     }
 
     @Test
@@ -281,19 +257,15 @@ class WordleGameViewModelTest {
         val viewModel = initViewModel("WORLD", listOf("WORLD", "FJINK"))
 
         // Act
-        viewModel.onKeyPressed('W')
-        viewModel.onKeyPressed('O')
-        viewModel.onKeyPressed('R')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('D')
+        viewModel.typeIn("WORLD")
         viewModel.onSubmit()
 
         // Assert
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['W'])
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['O'])
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['R'])
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['L'])
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['D'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['W'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['O'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['R'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['L'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['D'])
     }
 
     @Test
@@ -302,18 +274,14 @@ class WordleGameViewModelTest {
         val viewModel = initViewModel("WORLD", listOf("WORLD", "HELLO"))
 
         // Act
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('E')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('O')
+        viewModel.typeIn("HELLO")
         viewModel.onSubmit()
 
         // Assert
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['H'])
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['E'])
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['L'])
-        assertEquals(LetterState.PRESENT, viewModel.gameState.value.keyboardState['O'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['H'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['E'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['L'])
+        assertEquals(LetterState.PRESENT, viewModel.gameState.value.gameState.keyboardState['O'])
     }
 
     @Test
@@ -322,37 +290,29 @@ class WordleGameViewModelTest {
         val viewModel = initViewModel("WORLD", listOf("WORLD", "HELLO", "WORMS"))
 
         // Act
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('E')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('O')
+        viewModel.typeIn("HELLO")
         viewModel.onSubmit()
 
         // Assert
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['H'])
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['E'])
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['L'])
-        assertEquals(LetterState.PRESENT, viewModel.gameState.value.keyboardState['O'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['H'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['E'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['L'])
+        assertEquals(LetterState.PRESENT, viewModel.gameState.value.gameState.keyboardState['O'])
 
         // Act
-        viewModel.onKeyPressed('W')
-        viewModel.onKeyPressed('O')
-        viewModel.onKeyPressed('R')
-        viewModel.onKeyPressed('M')
-        viewModel.onKeyPressed('S')
+        viewModel.typeIn("WORMS")
         viewModel.onSubmit()
 
         // Assert
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['H'])
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['E'])
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['M'])
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['S'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['H'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['E'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['M'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['S'])
 
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['W'])
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['O'])
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['R'])
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['L'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['W'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['O'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['R'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['L'])
     }
 
     @Test
@@ -361,38 +321,30 @@ class WordleGameViewModelTest {
         val viewModel = initViewModel("APPLE", listOf("APPLE", "ALLEY", "WORMS"))
 
         // Act
-        viewModel.onKeyPressed('A')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('E')
-        viewModel.onKeyPressed('Y')
+        viewModel.typeIn("ALLEY")
         viewModel.onSubmit()
 
         // Assert
-        assertEquals(LetterState.CORRECT, viewModel.gameState.value.keyboardState['A'])
-        assertEquals(LetterState.PRESENT, viewModel.gameState.value.keyboardState['L'])
-        assertEquals(LetterState.PRESENT, viewModel.gameState.value.keyboardState['E'])
-        assertEquals(LetterState.ABSENT, viewModel.gameState.value.keyboardState['Y'])
+        assertEquals(LetterState.CORRECT, viewModel.gameState.value.gameState.keyboardState['A'])
+        assertEquals(LetterState.PRESENT, viewModel.gameState.value.gameState.keyboardState['L'])
+        assertEquals(LetterState.PRESENT, viewModel.gameState.value.gameState.keyboardState['E'])
+        assertEquals(LetterState.ABSENT, viewModel.gameState.value.gameState.keyboardState['Y'])
     }
 
     // ----------------------- restartGame -----------------------
 
     @Test
-    fun `restartGame should reset game state`() {
+    fun `restartGame should reset game state and clear dialog`() {
         // Arrange
         val viewModel = initViewModel("WORLD")
-        viewModel.onKeyPressed('H')
-        viewModel.onKeyPressed('E')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('L')
-        viewModel.onKeyPressed('O')
+        viewModel.typeIn("HELLO")
         viewModel.onSubmit()
 
         // Act
         viewModel.restartGame()
 
         // Assert
-        val gameState = viewModel.gameState.value
+        val gameState = viewModel.gameState.value.gameState
         assertEquals("", gameState.currentGuess)
         assertEquals(0, gameState.currentRow)
         assertFalse(gameState.isWin)
@@ -401,5 +353,6 @@ class WordleGameViewModelTest {
         gameState.keyboardState.forEach { c, letterState ->
             assertEquals(LetterState.UNUSED, letterState)
         }
+        assertEquals(Dialog.None, viewModel.gameState.value.dialog)
     }
 }
