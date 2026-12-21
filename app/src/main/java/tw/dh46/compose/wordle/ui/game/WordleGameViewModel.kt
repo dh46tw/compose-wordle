@@ -77,7 +77,7 @@ class WordleGameViewModel @Inject constructor(
                 }
             }
 
-            is SubmitResult.IncompleteWord -> {
+            is SubmitResult.InvalidWordLength -> {
             }
 
             is SubmitResult.NotInWordList -> {

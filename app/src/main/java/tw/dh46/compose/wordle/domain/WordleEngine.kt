@@ -25,6 +25,8 @@ object WordleEngine {
     }
 
     fun delete(gameState: GameState): GameState {
+        if (gameState.isFinished) return gameState
+
         if (gameState.currentGuess.isEmpty()) return gameState
 
         return gameState.copy(
@@ -33,8 +35,10 @@ object WordleEngine {
     }
 
     fun submit(gameState: GameState, isInWordList: (String) -> Boolean): SubmitResult {
+        if (gameState.isFinished) return SubmitResult.Success(gameState)
+
         val currentGuess = gameState.currentGuess
-        if (currentGuess.length < GameState.LETTER_COUNT) return SubmitResult.IncompleteWord
+        if (currentGuess.length != GameState.LETTER_COUNT) return SubmitResult.InvalidWordLength
 
         if (!isInWordList(currentGuess)) return SubmitResult.NotInWordList
 
@@ -172,8 +176,7 @@ object WordleEngine {
 }
 
 sealed interface SubmitResult {
-    data object IncompleteWord : SubmitResult
+    data object InvalidWordLength : SubmitResult
     data object NotInWordList : SubmitResult
-
     data class Success(val gameState: GameState) : SubmitResult
 }
