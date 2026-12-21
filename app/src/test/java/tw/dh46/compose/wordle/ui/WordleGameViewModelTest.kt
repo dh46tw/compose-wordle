@@ -2,6 +2,8 @@ package tw.dh46.compose.wordle.ui
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -273,6 +275,53 @@ class WordleGameViewModelTest {
         assertEquals(GameStatus.LOST, viewModel.uiState.value.gameState.status)
         assertEquals(1, fakeStatisticRepository.updateCount)
     }
+
+    @Test
+    fun `given GameStatus is IN_PROGRESS, when WON at first guess, then should update game statistics`() =
+        runTest {
+            // Arrange
+            val fakeGameStatisticRepository = FakeGameStatisticRepository()
+            val viewModel =
+                initViewModel(
+                    targetWord = "HELLO",
+                    statisticRepository = fakeGameStatisticRepository
+                )
+            // Act
+            viewModel.typeIn("HELLO")
+            viewModel.onSubmit()
+
+            // Assert
+            assertEquals(
+                listOf(1, 0, 0, 0, 0, 0),
+                fakeGameStatisticRepository.getGameStatistics().first().guessDistribution
+            )
+        }
+
+    @Test
+    fun `given GameStatus is IN_PROGRESS, when WON at last guess, then should update game statistics`() =
+        runTest {
+            // Arrange
+            val fakeGameStatisticRepository = FakeGameStatisticRepository()
+            val viewModel =
+                initViewModel(
+                    targetWord = "HELLO",
+                    statisticRepository = fakeGameStatisticRepository
+                )
+            repeat(GameState.MAX_ATTEMPTS - 1) {
+                viewModel.typeIn("WORLD")
+                viewModel.onSubmit()
+            }
+
+            // Act
+            viewModel.typeIn("HELLO")
+            viewModel.onSubmit()
+
+            // Assert
+            assertEquals(
+                listOf(0, 0, 0, 0, 0, 1),
+                fakeGameStatisticRepository.getGameStatistics().first().guessDistribution
+            )
+        }
 
     @Test
     fun `onKeyPressed when game is finished should not add letter to currentGuess`() {
