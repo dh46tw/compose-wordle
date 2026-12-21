@@ -14,11 +14,10 @@ import kotlinx.coroutines.launch
 import tw.dh46.compose.wordle.data.model.GameState
 import tw.dh46.compose.wordle.data.model.GameStatistics
 import tw.dh46.compose.wordle.data.model.GameStatus
-import tw.dh46.compose.wordle.data.model.Letter
-import tw.dh46.compose.wordle.data.model.LetterState
-import tw.dh46.compose.wordle.data.model.Word
 import tw.dh46.compose.wordle.data.repository.GameStatisticRepository
 import tw.dh46.compose.wordle.data.repository.WordRepository
+import tw.dh46.compose.wordle.domain.SubmitResult
+import tw.dh46.compose.wordle.domain.WordleEngine
 import javax.inject.Inject
 
 /**
@@ -31,10 +30,8 @@ class WordleGameViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
-        GameUiState(
-            GameState(
-                targetWord = repository.getRandomWord(),
-            )))
+        GameUiState(GameState(targetWord = repository.getRandomWord()))
+    )
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
     private val _gameStatistics = gameStatisticRepository.getGameStatistics().stateIn(
@@ -45,80 +42,47 @@ class WordleGameViewModel @Inject constructor(
     val gameStatistics: StateFlow<GameStatistics> = _gameStatistics
 
     fun onKeyPressed(letter: Char) {
-        val currentState = _uiState.value.gameState
-
-        if (currentState.isFinished) return
-
-        val currentGuess = currentState.currentGuess
-
-        if (currentGuess.length == GameState.LETTER_COUNT) {
-            return
-        }
-
         _uiState.update { state ->
-            state.copy(gameState = state.gameState.copy(currentGuess = currentGuess + letter))
+            state.copy(gameState = WordleEngine.type(state.gameState, letter))
         }
     }
 
     fun onDelete() {
-        val currentState = _uiState.value.gameState
-        val currentGuess = currentState.currentGuess
-
-        if (currentGuess.isEmpty()) {
-            return
-        }
-
         _uiState.update { state ->
-            state.copy(gameState = state.gameState.copy(currentGuess = currentGuess.dropLast(1)))
+            state.copy(gameState = WordleEngine.delete(state.gameState))
         }
     }
 
     fun onSubmit() {
         val currentState = _uiState.value.gameState
-        val currentGuess = currentState.currentGuess
+        val result = WordleEngine.submit(
+            gameState = currentState,
+            isInWordList = repository::isValidWord
+        )
 
-        if (currentGuess.length < GameState.LETTER_COUNT) return
-
-        if (repository.isValidWord(currentGuess)) {
-            val guessesWords = currentState.guessedWords.toMutableList()
-
-            val guessWord = convertGuessWord(currentGuess, currentState.targetWord)
-            guessesWords[currentState.currentRow] = guessWord
-
-            val draftKeyboard = updateKeyboardState(currentState, guessWord)
-
-            val status = resolveGameStatus(currentGuess, currentState)
-            updateGameStatistics(currentState.currentRow, status)
-            val dialog = if (status != GameStatus.IN_PROGRESS) {
-                Dialog.Result(true)
-            } else {
-                Dialog.None
+        when (result) {
+            is SubmitResult.Success -> {
+                val newGameState = result.gameState
+                val dialog = if (newGameState.status != GameStatus.IN_PROGRESS) {
+                    Dialog.Result(true)
+                } else {
+                    Dialog.None
+                }
+                updateGameStatistics(currentState.currentRow, newGameState.status)
+                _uiState.update { state ->
+                    state.copy(
+                        gameState = newGameState,
+                        dialog = dialog
+                    )
+                }
             }
 
-            _uiState.update { state ->
-                state.copy(
-                    gameState = state.gameState.copy(
-                        currentRow = currentState.currentRow + 1,
-                        currentGuess = "",
-                        guessedWords = guessesWords,
-                        keyboardState = draftKeyboard,
-                        status = status
-                    ),
-                    dialog = dialog
-                )
+            is SubmitResult.IncompleteWord -> {
             }
-        }
-    }
 
-    private fun resolveGameStatus(
-        currentGuess: String,
-        currentState: GameState
-    ): GameStatus {
-        val attemptsUsed = currentState.currentRow + 1
-        return when {
-            currentGuess == currentState.targetWord -> GameStatus.WON
-            attemptsUsed < GameState.MAX_ATTEMPTS -> GameStatus.IN_PROGRESS
-            else -> GameStatus.LOST
+            is SubmitResult.NotInWordList -> {
+
+            }
         }
     }
 
@@ -134,101 +98,6 @@ class WordleGameViewModel @Inject constructor(
         viewModelScope.launch {
             val current = gameStatisticRepository.getGameStatistics().first()
             gameStatisticRepository.updateGameStatics(current.recordGame(currentRow, status))
-        }
-    }
-
-    private fun updateKeyboardState(
-        currentState: GameState,
-        guessWord: Word
-    ): MutableMap<Char, LetterState> {
-        val draftKeyboard = currentState.keyboardState.toMutableMap()
-        guessWord.letters.forEach { letter ->
-            // 如果是正確的字母，就不要再變更狀態
-            val currentKeyState = draftKeyboard[letter.char] ?: return@forEach
-            val currentLetterState = letter.state
-            if (currentLetterState.weight > currentKeyState.weight) {
-                draftKeyboard[letter.char] = currentLetterState
-            }
-        }
-        return draftKeyboard
-    }
-
-    private fun convertGuessWord(currentGuess: String, targetWord: String): Word {
-        val result =
-            currentGuess.toCharArray().map { Letter(it, LetterState.ABSENT) }.toMutableList()
-        val targetChars = targetWord.toCharArray()
-
-        val unmatchedCharIndices = mutableListOf<Int>()
-
-        // 目標單字字母的出現次數
-        val targetCharCountMap =
-            targetChars.groupBy { it }.mapValues { it.value.size }.toMutableMap()
-
-        processCorrectPositions(
-            currentGuess,
-            targetWord,
-            result,
-            targetCharCountMap,
-            unmatchedCharIndices
-        )
-        processIncorrectPositions(currentGuess, result, targetCharCountMap, unmatchedCharIndices)
-
-        return Word(result)
-    }
-
-    /**
-     * 處理位置正確的字母
-     *
-     * @param currentGuess
-     * @param targetWord
-     * @param result
-     * @param targetCharCountMap
-     * @param unmatchedCharIndices
-     */
-    private fun processCorrectPositions(
-        currentGuess: String,
-        targetWord: String,
-        result: MutableList<Letter>,
-        targetCharCountMap: MutableMap<Char, Int>,
-        unmatchedCharIndices: MutableList<Int>
-    ) {
-        for (i in targetWord.indices) {
-            val targetChar = targetWord[i]
-            val currentChar = currentGuess[i]
-            if (targetChar == currentChar) {
-                // 位置正確
-                targetCharCountMap[targetChar] =
-                    targetCharCountMap.getOrDefault(targetChar, 0) - 1
-                result[i] = Letter(targetChar, LetterState.CORRECT)
-            } else {
-                // 位置不正確
-                unmatchedCharIndices.add(i)
-            }
-        }
-    }
-
-    /**
-     * 處理位置不正確的字母
-     *
-     * @param currentGuess
-     * @param result
-     * @param targetCharCountMap
-     * @param unmatchedCharIndices
-     */
-    private fun processIncorrectPositions(
-        currentGuess: String,
-        result: MutableList<Letter>,
-        targetCharCountMap: MutableMap<Char, Int>,
-        unmatchedCharIndices: List<Int>
-    ) {
-        for (i in unmatchedCharIndices) {
-            val char = currentGuess[i]
-            val remains = targetCharCountMap.getOrDefault(char, 0)
-
-            if (remains > 0) {
-                result[i] = Letter(char, LetterState.PRESENT)
-                targetCharCountMap[char] = remains - 1
-            }
         }
     }
 
