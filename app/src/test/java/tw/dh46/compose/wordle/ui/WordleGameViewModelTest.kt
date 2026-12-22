@@ -1,5 +1,6 @@
 package tw.dh46.compose.wordle.ui
 
+import app.cash.turbine.test
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -16,6 +17,7 @@ import tw.dh46.compose.wordle.data.model.LetterState
 import tw.dh46.compose.wordle.data.repository.GameStatisticRepository
 import tw.dh46.compose.wordle.data.repository.WordRepository
 import tw.dh46.compose.wordle.ui.game.Dialog
+import tw.dh46.compose.wordle.ui.game.GameEvent
 import tw.dh46.compose.wordle.ui.game.WordleGameViewModel
 
 /**
@@ -130,31 +132,54 @@ class WordleGameViewModelTest {
     }
 
     @Test
-    fun `onSubmit when currentGuess is less than 5 should not do anything`() {
+    fun `onSubmit when guess is valid then should not send GameEvent`() = runTest {
         // Arrange
         val viewModel = initViewModel("WORLD")
-        viewModel.typeIn("HE")
-
-        // Act
-        viewModel.onSubmit()
+        viewModel.typeIn("HELLO")
 
         // Assert
+        viewModel.uiEvent.test {
+            // Act
+            viewModel.onSubmit()
+            expectNoEvents()
+        }
         val gameState = viewModel.uiState.value.gameState
-        assertEquals("HE", gameState.currentGuess)
-        assertEquals(0, gameState.guessedWords.size)
+        assertEquals("HELLO", gameState.guessedWords[0].getWord())
+        assertEquals(1, gameState.guessedWords.size)
     }
 
     @Test
-    fun `onSubmit when currentGuess is not in word lists should do nothing`() {
-        val viewModel = initViewModel("WORLD")
-        viewModel.typeIn("NIGHT")
+    fun `onSubmit when currentGuess is less than 5 should send NotEnoughLetters event`() =
+        runTest {
+            // Arrange
+            val viewModel = initViewModel("WORLD")
+            viewModel.typeIn("HE")
 
-        viewModel.onSubmit()
+            // Assert
+            viewModel.uiEvent.test {
+                // Act
+                viewModel.onSubmit()
+                assertEquals(GameEvent.NotEnoughLetters, awaitItem())
+            }
+            val gameState = viewModel.uiState.value.gameState
+            assertEquals("HE", gameState.currentGuess)
+            assertEquals(0, gameState.guessedWords.size)
+        }
 
-        val gameState = viewModel.uiState.value.gameState
-        assertEquals("NIGHT", gameState.currentGuess)
-        assertEquals(0, gameState.guessedWords.size)
-    }
+    @Test
+    fun `onSubmit when currentGuess is not in word lists send NotInWordList event`() =
+        runTest {
+            val viewModel = initViewModel("WORLD")
+            viewModel.typeIn("NIGHT")
+
+            viewModel.uiEvent.test {
+                viewModel.onSubmit()
+                assertEquals(GameEvent.NotInWordList, awaitItem())
+            }
+            val gameState = viewModel.uiState.value.gameState
+            assertEquals("NIGHT", gameState.currentGuess)
+            assertEquals(0, gameState.guessedWords.size)
+        }
 
     @Test
     fun `onSubmit when currentGuess matches targetWord should finishGame and letter state all equal to correct`() {

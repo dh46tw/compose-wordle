@@ -22,4 +22,7 @@
     <string name="close">關閉</string>
     <string name="play_again">再玩一次</string>
     <string name="share">分享</string>
+
+    <string name="snackbar_not_in_word_list">查無此單字</string>
+    <string name="snackbar_not_enough_letters">請輸入 5 個字母的單字</string>
 </resources>

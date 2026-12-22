@@ -14,3 +14,8 @@ sealed interface Dialog {
     object None: Dialog
     data class Result(val showShareUi: Boolean): Dialog
 }
+
+sealed interface GameEvent {
+    data object NotEnoughLetters: GameEvent
+    data object NotInWordList: GameEvent
+}

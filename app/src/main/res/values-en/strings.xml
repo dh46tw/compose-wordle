@@ -21,4 +21,7 @@
     <string name="close">Close</string>
     <string name="play_again">Play Again</string>
     <string name="share">Share</string>
+
+    <string name="snackbar_not_in_word_list">Not in word list</string>
+    <string name="snackbar_not_enough_letters">Not enough letters</string>
 </resources>

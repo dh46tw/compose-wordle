@@ -3,11 +3,14 @@ package tw.dh46.compose.wordle.ui.game
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,6 +36,9 @@ class WordleGameViewModel @Inject constructor(
         GameUiState(GameState(targetWord = repository.getRandomWord()))
     )
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
+
+    private val _uiEvent = Channel<GameEvent>(Channel.BUFFERED)
+    val uiEvent: Flow<GameEvent> = _uiEvent.receiveAsFlow()
 
     private val _gameStatistics = gameStatisticRepository.getGameStatistics().stateIn(
         viewModelScope,
@@ -81,10 +87,15 @@ class WordleGameViewModel @Inject constructor(
             }
 
             is SubmitResult.InvalidWordLength -> {
+                viewModelScope.launch {
+                    _uiEvent.send(GameEvent.NotEnoughLetters)
+                }
             }
 
             is SubmitResult.NotInWordList -> {
-
+                viewModelScope.launch {
+                    _uiEvent.send(GameEvent.NotInWordList)
+                }
             }
             is SubmitResult.GameAlreadyFinished -> {
                 requestShowStatistics()
