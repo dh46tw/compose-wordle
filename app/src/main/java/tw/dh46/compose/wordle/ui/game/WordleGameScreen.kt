@@ -1,5 +1,6 @@
 package tw.dh46.compose.wordle.ui.game
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.collectLatest
 import tw.dh46.compose.wordle.R
 import tw.dh46.compose.wordle.data.model.GameState
+import tw.dh46.compose.wordle.domain.buildShareText
 import tw.dh46.compose.wordle.ui.components.GameBoard
 import tw.dh46.compose.wordle.ui.components.GameResultDialog
 import tw.dh46.compose.wordle.ui.components.Keyboard
@@ -92,7 +94,14 @@ fun WordleGameScreen(
                     viewModel.restartGame()
                 },
                 onShare = {
-
+                    val shareText = buildShareText(
+                        title = context.getString(R.string.app_name),
+                        gameState = gameUiState.gameState
+                    )
+                    val sendIntent = Intent(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, shareText)
+                    context.startActivity(Intent.createChooser(sendIntent, null))
                 }
             )
         }
