@@ -19,8 +19,6 @@ data class GameState(
     val status: GameStatus = GameStatus.IN_PROGRESS,
     val keyboardState: Map<Char, LetterState> = ('A'..'Z').associateWith { LetterState.UNUSED }
 ) {
-    // 已嘗試的次數
-    val currentRow get() = guessedWords.size
     val isFinished get() = this.status != GameStatus.IN_PROGRESS
 
     companion object {

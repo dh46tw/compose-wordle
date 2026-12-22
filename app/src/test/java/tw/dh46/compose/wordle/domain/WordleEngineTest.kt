@@ -73,10 +73,10 @@ class WordleEngineTest {
         val resultState = submitSuccess(state)
 
         val expectedGuess = ""
-        val expectedCurrentRow = 3
+        val expectedAttempts = 3
 
         Assert.assertEquals(expectedGuess, resultState.currentGuess)
-        Assert.assertEquals(expectedCurrentRow, resultState.currentRow)
+        Assert.assertEquals(expectedAttempts, resultState.guessedWords.size)
         Assert.assertEquals("AAAAA", resultState.guessedWords[2].getWord())
     }
 

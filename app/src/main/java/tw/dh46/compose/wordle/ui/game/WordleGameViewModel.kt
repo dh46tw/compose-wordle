@@ -68,7 +68,10 @@ class WordleGameViewModel @Inject constructor(
                 } else {
                     Dialog.None
                 }
-                updateGameStatistics(newGameState.currentRow, newGameState.status)
+                updateGameStatistics(
+                    attempts = newGameState.guessedWords.size,
+                    status = newGameState.status
+                )
                 _uiState.update { state ->
                     state.copy(
                         gameState = newGameState,

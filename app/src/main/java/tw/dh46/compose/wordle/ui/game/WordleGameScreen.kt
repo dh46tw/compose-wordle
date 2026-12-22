@@ -148,7 +148,6 @@ private fun WordleGameContent(
             GameBoard(
                 guesses = gameState.guessedWords,
                 currentGuess = gameState.currentGuess,
-                currentRow = gameState.currentRow,
                 modifier = Modifier.weight(1f)
             )
 

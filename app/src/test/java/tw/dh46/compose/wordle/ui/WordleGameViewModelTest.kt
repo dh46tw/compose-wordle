@@ -124,8 +124,9 @@ class WordleGameViewModelTest {
         viewModel.onSubmit()
 
         // Assert
-        assertEquals("", viewModel.uiState.value.gameState.currentGuess)
-        assertEquals(0, viewModel.uiState.value.gameState.currentRow)
+        val gameState = viewModel.uiState.value.gameState
+        assertEquals("", gameState.currentGuess)
+        assertEquals(0, gameState.guessedWords.size)
     }
 
     @Test
@@ -138,8 +139,9 @@ class WordleGameViewModelTest {
         viewModel.onSubmit()
 
         // Assert
-        assertEquals("HE", viewModel.uiState.value.gameState.currentGuess)
-        assertEquals(0, viewModel.uiState.value.gameState.currentRow)
+        val gameState = viewModel.uiState.value.gameState
+        assertEquals("HE", gameState.currentGuess)
+        assertEquals(0, gameState.guessedWords.size)
     }
 
     @Test
@@ -149,8 +151,9 @@ class WordleGameViewModelTest {
 
         viewModel.onSubmit()
 
-        assertEquals("NIGHT", viewModel.uiState.value.gameState.currentGuess)
-        assertEquals(0, viewModel.uiState.value.gameState.currentRow)
+        val gameState = viewModel.uiState.value.gameState
+        assertEquals("NIGHT", gameState.currentGuess)
+        assertEquals(0, gameState.guessedWords.size)
     }
 
     @Test
@@ -163,8 +166,7 @@ class WordleGameViewModelTest {
         val gameState = viewModel.uiState.value.gameState
         assertEquals(GameStatus.WON, gameState.status)
 
-        val lastGuessIndex = gameState.currentRow - 1
-        val lastGuess = gameState.guessedWords[lastGuessIndex]
+        val lastGuess = gameState.guessedWords.last()
         lastGuess.letters.forEach {
             assertEquals(LetterState.CORRECT, it.state)
         }
@@ -177,10 +179,11 @@ class WordleGameViewModelTest {
 
         viewModel.onSubmit()
 
-        assertEquals("", viewModel.uiState.value.gameState.currentGuess)
-        assertEquals(1, viewModel.uiState.value.gameState.currentRow)
+        val gameState = viewModel.uiState.value.gameState
+        assertEquals("", gameState.currentGuess)
+        assertEquals(1, gameState.guessedWords.size)
 
-        val word = viewModel.uiState.value.gameState.guessedWords[0]
+        val word = gameState.guessedWords[0]
         assertEquals("HELLO", word.getWord())
 
         assertEquals(LetterState.ABSENT, word.letters[0].state)
@@ -197,10 +200,11 @@ class WordleGameViewModelTest {
 
         viewModel.onSubmit()
 
-        assertEquals("", viewModel.uiState.value.gameState.currentGuess)
-        assertEquals(1, viewModel.uiState.value.gameState.currentRow)
+        val gameState = viewModel.uiState.value.gameState
+        assertEquals("", gameState.currentGuess)
+        assertEquals(1, gameState.guessedWords.size)
 
-        val word = viewModel.uiState.value.gameState.guessedWords[0]
+        val word = gameState.guessedWords[0]
         assertEquals("WORLD", word.getWord())
 
         assertEquals(LetterState.ABSENT, word.letters[0].state)
@@ -259,7 +263,7 @@ class WordleGameViewModelTest {
 
         val gameState = viewModel.uiState.value.gameState
         assertEquals(GameStatus.WON, gameState.status)
-        assertEquals(GameState.MAX_ATTEMPTS, gameState.currentRow)
+        assertEquals(GameState.MAX_ATTEMPTS, gameState.guessedWords.size)
     }
 
     @Test
@@ -475,8 +479,9 @@ class WordleGameViewModelTest {
         viewModel.onSubmit()
 
         // Assert
-        assertEquals(1, viewModel.uiState.value.gameState.currentRow)
-        assertEquals(GameStatus.IN_PROGRESS, viewModel.uiState.value.gameState.status)
+        val gameState = viewModel.uiState.value.gameState
+        assertEquals(1, gameState.guessedWords.size)
+        assertEquals(GameStatus.IN_PROGRESS, gameState.status)
         assertEquals(0, fakeStatisticRepository.updateCount)
     }
 
@@ -514,7 +519,7 @@ class WordleGameViewModelTest {
         // Assert
         val gameState = viewModel.uiState.value.gameState
         assertEquals("", gameState.currentGuess)
-        assertEquals(0, gameState.currentRow)
+        assertEquals(0, gameState.guessedWords.size)
         assertEquals(GameStatus.IN_PROGRESS, gameState.status)
 
         gameState.keyboardState.forEach { c, letterState ->
