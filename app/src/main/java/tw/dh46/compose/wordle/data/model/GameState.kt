@@ -6,7 +6,6 @@ package tw.dh46.compose.wordle.data.model
  * 遊戲狀態
  *
  * @property targetWord 目標單字
- * @property currentRow 目前猜測的列數
  * @property guessedWords 已猜測的單字們
  * @property currentGuess 目前輸入的猜測字
  * @property status 遊戲狀態
@@ -15,12 +14,13 @@ package tw.dh46.compose.wordle.data.model
  */
 data class GameState(
     val targetWord: String = "",
-    val currentRow: Int = 0,
-    val guessedWords: List<Word> = List(MAX_ATTEMPTS) { Word(LETTER_COUNT) },
+    val guessedWords: List<Word> = emptyList(),
     val currentGuess: String = "",
     val status: GameStatus = GameStatus.IN_PROGRESS,
     val keyboardState: Map<Char, LetterState> = ('A'..'Z').associateWith { LetterState.UNUSED }
 ) {
+    // 已嘗試的次數
+    val currentRow get() = guessedWords.size
     val isFinished get() = this.status != GameStatus.IN_PROGRESS
 
     companion object {

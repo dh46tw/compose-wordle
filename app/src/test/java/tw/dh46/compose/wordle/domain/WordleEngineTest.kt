@@ -5,6 +5,7 @@ import org.junit.Test
 import tw.dh46.compose.wordle.data.model.GameState
 import tw.dh46.compose.wordle.data.model.GameStatus
 import tw.dh46.compose.wordle.data.model.LetterState
+import tw.dh46.compose.wordle.data.model.Word
 
 /**
  *  Created by danielhuang on 2026/12/21
@@ -66,7 +67,7 @@ class WordleEngineTest {
             targetWord = "HELLO",
             status = GameStatus.IN_PROGRESS,
             currentGuess = "AAAAA",
-            currentRow = 2,
+            guessedWords = createGuessedWords(2, "BBBBB")
         )
 
         val resultState = submitSuccess(state)
@@ -77,7 +78,6 @@ class WordleEngineTest {
         Assert.assertEquals(expectedGuess, resultState.currentGuess)
         Assert.assertEquals(expectedCurrentRow, resultState.currentRow)
         Assert.assertEquals("AAAAA", resultState.guessedWords[2].getWord())
-        Assert.assertEquals(GameState().guessedWords[3], resultState.guessedWords[3])
     }
 
     @Test
@@ -190,7 +190,7 @@ class WordleEngineTest {
             targetWord = "HELLO",
             status = GameStatus.IN_PROGRESS,
             currentGuess = "WORLD",
-            currentRow = 4
+            guessedWords = createGuessedWords(4, "WORLD")
         )
 
         val resultState = submitSuccess(state)
@@ -203,7 +203,7 @@ class WordleEngineTest {
             targetWord = "HELLO",
             status = GameStatus.IN_PROGRESS,
             currentGuess = "WORLD",
-            currentRow = 5
+            guessedWords = createGuessedWords(5, "WORLD")
         )
 
         val resultState = submitSuccess(state)
@@ -216,7 +216,7 @@ class WordleEngineTest {
             targetWord = "HELLO",
             status = GameStatus.IN_PROGRESS,
             currentGuess = "HELLO",
-            currentRow = 5
+            guessedWords = createGuessedWords(5, "WORLD")
         )
 
         val resultState = submitSuccess(state)
@@ -304,6 +304,10 @@ class WordleEngineTest {
     }
 
     // ------------------------ helper methods --------------------------
+
+    private fun createGuessedWords(times: Int, guess: String): List<Word> {
+        return List(times) { Word(guess) }
+    }
 
     /**
      * 將測試用字串轉換為 domain model

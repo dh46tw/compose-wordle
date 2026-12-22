@@ -43,9 +43,7 @@ object WordleEngine {
         if (!isInWordList(currentGuess)) return SubmitResult.NotInWordList
 
         val guessWord = convertGuessWord(currentGuess, gameState.targetWord)
-        val guessedWords = gameState.guessedWords
-            .toMutableList()
-            .apply { set(gameState.currentRow, guessWord) }
+        val newGuessWords = gameState.guessedWords + guessWord
 
         val draftKeyboard = updateKeyboardState(
             guessWord,
@@ -55,10 +53,13 @@ object WordleEngine {
         return SubmitResult.Success(
             gameState.copy(
                 currentGuess = "",
-                currentRow = gameState.currentRow + 1,
-                guessedWords = guessedWords,
+                guessedWords = newGuessWords,
                 keyboardState = draftKeyboard,
-                status = resolveGameStatus(currentGuess, gameState)
+                status = resolveGameStatus(
+                    guess = currentGuess,
+                    target = gameState.targetWord,
+                    attempts = newGuessWords.size
+                )
             )
         )
     }
@@ -66,13 +67,13 @@ object WordleEngine {
     // ---------------------------------------------------
 
     private fun resolveGameStatus(
-        currentGuess: String,
-        currentState: GameState
+        guess: String,
+        target: String,
+        attempts: Int
     ): GameStatus {
-        val attemptsUsed = currentState.currentRow + 1
         return when {
-            currentGuess == currentState.targetWord -> GameStatus.WON
-            attemptsUsed < GameState.MAX_ATTEMPTS -> GameStatus.IN_PROGRESS
+            guess == target -> GameStatus.WON
+            attempts < GameState.MAX_ATTEMPTS -> GameStatus.IN_PROGRESS
             else -> GameStatus.LOST
         }
     }
