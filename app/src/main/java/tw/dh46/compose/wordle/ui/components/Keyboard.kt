@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -25,10 +24,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import tw.dh46.compose.wordle.data.model.LetterState
-import tw.dh46.compose.wordle.ui.theme.AbsentColor
-import tw.dh46.compose.wordle.ui.theme.CorrectColor
-import tw.dh46.compose.wordle.ui.theme.PresentColor
-import tw.dh46.compose.wordle.ui.theme.UnusedColor
+import tw.dh46.compose.wordle.ui.theme.ComposewordleandroidTheme
+import tw.dh46.compose.wordle.ui.theme.LocalWordleColors
 
 
 /**
@@ -102,7 +99,18 @@ fun Keyboard(
 
 @Preview
 @Composable
-fun KeyboardPreview() {
+fun KeyboardLightPreview() {
+    ComposewordleandroidTheme(darkTheme = false) { KeyboardSample() }
+}
+
+@Preview
+@Composable
+fun KeyboardDarkPreview() {
+    ComposewordleandroidTheme(darkTheme = true) { KeyboardSample() }
+}
+
+@Composable
+private fun KeyboardSample() {
     Keyboard(
         keyboardState = mapOf(
             'A' to LetterState.UNUSED,
@@ -146,14 +154,16 @@ fun KeyboardKey(
     modifier: Modifier = Modifier,
     isWide: Boolean = false
 ) {
+    val colors = LocalWordleColors.current
+
     val backgroundColor = when (state) {
-        LetterState.CORRECT -> CorrectColor
-        LetterState.PRESENT -> PresentColor
-        LetterState.ABSENT -> AbsentColor
-        LetterState.UNUSED -> UnusedColor
+        LetterState.CORRECT -> colors.correct
+        LetterState.PRESENT -> colors.present
+        LetterState.ABSENT -> colors.absent
+        LetterState.UNUSED -> colors.unused
     }
 
-    val textColor = if (state == LetterState.UNUSED) Color.Black else Color.White
+    val textColor = if (state == LetterState.UNUSED) colors.onUnused else colors.onColored
     val keyShape = RoundedCornerShape(4.dp)
     val keySize = if (isWide) DpSize(60.dp, 48.dp) else DpSize(36.dp, 48.dp)
 

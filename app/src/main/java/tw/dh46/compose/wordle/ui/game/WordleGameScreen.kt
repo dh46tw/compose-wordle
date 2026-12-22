@@ -29,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -45,7 +44,7 @@ import tw.dh46.compose.wordle.domain.buildShareText
 import tw.dh46.compose.wordle.ui.components.GameBoard
 import tw.dh46.compose.wordle.ui.components.GameResultDialog
 import tw.dh46.compose.wordle.ui.components.Keyboard
-import tw.dh46.compose.wordle.ui.theme.CorrectColor
+import tw.dh46.compose.wordle.ui.theme.LocalWordleColors
 
 /**
  *  Created by danielhuang on 2025/3/6
@@ -204,9 +203,11 @@ private fun WordleGameContent(
 
 @Composable
 private fun TargetWord(targetWord: String) {
+    val colors = LocalWordleColors.current
+
     Box(
         modifier = Modifier
-            .background(CorrectColor, RoundedCornerShape(8.dp)),
+            .background(colors.correct, RoundedCornerShape(8.dp)),
     ) {
         Text(
             text = targetWord,
@@ -214,7 +215,7 @@ private fun TargetWord(targetWord: String) {
             fontWeight = FontWeight.Bold,
             fontSize = 24.sp,
             modifier = Modifier.padding(16.dp, 8.dp),
-            color = Color.White
+            color = colors.onColored
         )
     }
 }

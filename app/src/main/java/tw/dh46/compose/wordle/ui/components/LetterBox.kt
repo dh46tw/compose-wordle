@@ -3,13 +3,13 @@ package tw.dh46.compose.wordle.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -17,10 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import tw.dh46.compose.wordle.data.model.Letter
 import tw.dh46.compose.wordle.data.model.LetterState
-import tw.dh46.compose.wordle.ui.theme.AbsentColor
-import tw.dh46.compose.wordle.ui.theme.CorrectColor
-import tw.dh46.compose.wordle.ui.theme.PresentColor
-import tw.dh46.compose.wordle.ui.theme.UnusedColor
+import tw.dh46.compose.wordle.ui.theme.ComposewordleandroidTheme
+import tw.dh46.compose.wordle.ui.theme.LocalWordleColors
 
 /**
  * Created by danielhuang on 2025/3/5
@@ -34,21 +32,23 @@ fun LetterBox(
     letter: Letter,
     modifier: Modifier = Modifier
 ) {
+    val colors = LocalWordleColors.current
+
     val backgroundColor = when (letter.state) {
-        LetterState.UNUSED -> UnusedColor
-        LetterState.CORRECT -> CorrectColor
-        LetterState.PRESENT -> PresentColor
-        LetterState.ABSENT -> AbsentColor
+        LetterState.UNUSED -> colors.unused
+        LetterState.CORRECT -> colors.correct
+        LetterState.PRESENT -> colors.present
+        LetterState.ABSENT -> colors.absent
     }
 
-    val borderColor = if (letter.char.isWhitespace()) Color.LightGray else Color.White
+    val borderColor = if (letter.char.isWhitespace()) colors.emptyBorder else colors.filledBorder
 
     val boxShape = RoundedCornerShape(4.dp)
 
     val textColor = if (letter.state == LetterState.UNUSED) {
-        Color.Black
+        colors.onUnused
     } else {
-        Color.White
+        colors.onColored
     }
 
     Box(
@@ -68,26 +68,22 @@ fun LetterBox(
     }
 }
 
-@Preview
 @Composable
-fun LetterBoxUnusedPreview() {
-    LetterBox(letter = Letter('A', LetterState.UNUSED))
+private fun LetterBoxStates() {
+    Row {
+        LetterState.entries.forEach { LetterBox(letter = Letter('A', it)) }
+        LetterBox(letter = Letter(' '))
+    }
 }
 
 @Preview
 @Composable
-fun LetterBoxCorrectPreview() {
-    LetterBox(letter = Letter('A', LetterState.CORRECT))
+fun LetterBoxLightPreview() {
+    ComposewordleandroidTheme(darkTheme = false) { LetterBoxStates() }
 }
 
 @Preview
 @Composable
-fun LetterBoxPresentPreview() {
-    LetterBox(letter = Letter('A', LetterState.PRESENT))
-}
-
-@Preview
-@Composable
-fun LetterBoxAbsentPreview() {
-    LetterBox(letter = Letter('A', LetterState.ABSENT))
+fun LetterBoxDarkPreview() {
+    ComposewordleandroidTheme(darkTheme = true) { LetterBoxStates() }
 }

@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,6 +28,7 @@ import tw.dh46.compose.wordle.data.model.Letter
 import tw.dh46.compose.wordle.data.model.LetterState
 import tw.dh46.compose.wordle.data.model.Word
 import tw.dh46.compose.wordle.ui.components.WordRow
+import tw.dh46.compose.wordle.ui.theme.LocalWordleColors
 
 /**
  *  Created by danielhuang on 2025/3/7
@@ -74,7 +74,7 @@ fun GuideScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(0.5.dp)
-                        .background(Color.LightGray)
+                        .background(LocalWordleColors.current.divider)
                 )
 
                 WordRow(
@@ -138,7 +138,7 @@ fun GuideScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(0.5.dp)
-                        .background(Color.LightGray)
+                        .background(LocalWordleColors.current.divider)
                 )
             }
 

@@ -22,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -32,8 +31,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import tw.dh46.compose.wordle.R
 import tw.dh46.compose.wordle.data.model.GameStatistics
-import tw.dh46.compose.wordle.ui.theme.AbsentColor
-import tw.dh46.compose.wordle.ui.theme.CorrectColor
+import tw.dh46.compose.wordle.ui.theme.ComposewordleandroidTheme
+import tw.dh46.compose.wordle.ui.theme.LocalWordleColors
 
 /**
  * Created by danielhuang on 2025/3/6
@@ -121,6 +120,7 @@ fun GameResultDialog(
 
 @Composable
 fun BarChart(guessDistribution: List<Int>) {
+    val colors = LocalWordleColors.current
     val maxCount = guessDistribution.max()
 
     Column(
@@ -139,10 +139,10 @@ fun BarChart(guessDistribution: List<Int>) {
                         text = "$value  ",
                         modifier = Modifier
                             .fillMaxWidth(guessDistribution[index] / maxCount.toFloat())
-                            .background(color = AbsentColor),
+                            .background(color = colors.absent),
                         textAlign = TextAlign.End,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = colors.onColored
                     )
                 }
             }
@@ -152,6 +152,8 @@ fun BarChart(guessDistribution: List<Int>) {
 
 @Composable
 private fun ButtonsRow(onPlayAgain: () -> Unit, onShare: () -> Unit) {
+    val wordleColors = LocalWordleColors.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -164,7 +166,10 @@ private fun ButtonsRow(onPlayAgain: () -> Unit, onShare: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            colors = ButtonDefaults.buttonColors().copy(CorrectColor),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = wordleColors.correct,
+                contentColor = wordleColors.onColored
+            ),
             shape = RoundedCornerShape(4.dp)
         ) {
             Text(text = stringResource(R.string.play_again), textAlign = TextAlign.Center)
@@ -180,7 +185,10 @@ private fun ButtonsRow(onPlayAgain: () -> Unit, onShare: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            colors = ButtonDefaults.buttonColors().copy(AbsentColor),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = wordleColors.absent,
+                contentColor = wordleColors.onColored
+            ),
             shape = RoundedCornerShape(4.dp)
         ) {
             Text(text = stringResource(R.string.share))
@@ -212,7 +220,18 @@ fun StatsItemPreview() {
 
 @Preview
 @Composable
-fun GameResultDialogPreview() {
+fun GameResultDialogLightPreview() {
+    ComposewordleandroidTheme(darkTheme = false) { GameResultDialogSample() }
+}
+
+@Preview
+@Composable
+fun GameResultDialogDarkPreview() {
+    ComposewordleandroidTheme(darkTheme = true) { GameResultDialogSample() }
+}
+
+@Composable
+private fun GameResultDialogSample() {
     GameResultDialog(
         GameStatistics(
             1,

@@ -10,10 +10,38 @@ val Purple40 = Color(0xFF6650a4)
 val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
-// Wordle特定顏色
-val CorrectColor = Color(0xFF6AAA64)      // 綠色，正確的字母
-val PresentColor = Color(0xFFC9B458)      // 黃色，位置不正確的字母
-val AbsentColor = Color(0xFF787C7E)       // 灰色，不在單字中的字母
-val UnusedColor = Color(0xFFD3D6DA)       // 淺灰色，未使用的字母
-val KeyboardColor = Color(0xFFD3D6DA)     // 鍵盤背景色
-val BackgroundColor = Color(0xFFFFFFFF)   // 背景色
+data class WordleColors(
+    val correct: Color,
+    val present: Color,
+    val absent: Color,
+    val unused: Color,
+    val onUnused: Color,
+    val onColored: Color,
+    val emptyBorder: Color,
+    val filledBorder: Color,
+    val divider: Color
+)
+
+val LightWordleColors = WordleColors(
+    correct = Color(0xFF6AAA64),
+    present = Color(0xFFC9B458),
+    absent = Color(0xFF787C7E),
+    unused = Color(0xFFD3D6DA),
+    onUnused = Color.Black,
+    onColored = Color.White,
+    emptyBorder = Color.LightGray,
+    filledBorder = Color.White,
+    divider = Color.LightGray
+)
+
+val DarkWordleColors = WordleColors(
+    correct = Color(0xFF538D4E),
+    present = Color(0xFFB59F3B),
+    absent = Color(0xFF3A3A3C),
+    unused = Color(0xFF6B6D70),
+    onUnused = Color.White,
+    onColored = Color.White,
+    emptyBorder = Color(0xFF6B6D70),
+    filledBorder = Color.Transparent,
+    divider = Color(0xFF3A3A3C)
+)
