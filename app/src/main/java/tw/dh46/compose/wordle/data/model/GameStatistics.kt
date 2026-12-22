@@ -24,7 +24,7 @@ data class GameStatistics(
     val winRate: Int
         get() = if (games == 0) 0 else (wins / games.toFloat()).times(100).roundToInt()
 
-    fun recordGame(currentRow: Int, status: GameStatus): GameStatistics {
+    fun recordGame(attempts: Int, status: GameStatus): GameStatistics {
         val win = status == GameStatus.WON
         return this.copy(
             wins = this.wins + if (win) 1 else 0,
@@ -35,17 +35,18 @@ data class GameStatistics(
             } else {
                 this.maxStreak
             },
-            guessDistribution = updateGuessDistribution(currentRow, win)
+            guessDistribution = updateGuessDistribution(attempts, win)
         )
     }
 
     private fun updateGuessDistribution(
-        currentRow: Int,
+        attempts: Int,
         isWin: Boolean
     ): List<Int> {
+        val rowIndex = attempts - 1
         return if (isWin) {
             guessDistribution.toMutableList().apply {
-                this[currentRow] = this[currentRow] + 1
+                this[rowIndex] = this[rowIndex] + 1
             }
         } else {
             guessDistribution

@@ -11,14 +11,14 @@ class GameStatisticsTest {
     @Test
     fun `given statistic is initial state, when user wins, then all stats add 1`() {
         val gameStatistics = GameStatistics()
-        val wonAtRow = 1
-        val newStatistics = gameStatistics.recordGame(wonAtRow, status = GameStatus.WON)
+        val attempts = 1
+        val newStatistics = gameStatistics.recordGame(attempts = attempts, status = GameStatus.WON)
 
         Assert.assertEquals(1, newStatistics.games)
         Assert.assertEquals(1, newStatistics.wins)
         Assert.assertEquals(1, newStatistics.winStreak)
         Assert.assertEquals(1, newStatistics.maxStreak)
-        Assert.assertEquals(1, newStatistics.guessDistribution[wonAtRow])
+        Assert.assertEquals(listOf(1, 0, 0, 0, 0, 0), newStatistics.guessDistribution)
     }
 
     @Test
@@ -30,9 +30,9 @@ class GameStatisticsTest {
             winStreak = 2,
             maxStreak = 2
         )
-        val lostAtRow = GameState.MAX_ATTEMPTS - 1
+        val attempts = GameState.MAX_ATTEMPTS
 
-        val newStatistics = gameStatistics.recordGame(currentRow = lostAtRow, GameStatus.LOST)
+        val newStatistics = gameStatistics.recordGame(attempts = attempts, status = GameStatus.LOST)
 
         Assert.assertEquals(3, newStatistics.games)
         Assert.assertEquals(2, newStatistics.wins)

@@ -68,7 +68,7 @@ class WordleGameViewModel @Inject constructor(
                 } else {
                     Dialog.None
                 }
-                updateGameStatistics(currentState.currentRow, newGameState.status)
+                updateGameStatistics(newGameState.currentRow, newGameState.status)
                 _uiState.update { state ->
                     state.copy(
                         gameState = newGameState,
@@ -89,15 +89,15 @@ class WordleGameViewModel @Inject constructor(
     /**
      * Update game statics
      *
-     * @param currentRow
+     * @param attempts
      * @param status
      */
-    private fun updateGameStatistics(currentRow: Int, status: GameStatus) {
+    private fun updateGameStatistics(attempts: Int, status: GameStatus) {
         if (status == GameStatus.IN_PROGRESS) return
 
         viewModelScope.launch {
             val current = gameStatisticRepository.getGameStatistics().first()
-            gameStatisticRepository.updateGameStatics(current.recordGame(currentRow, status))
+            gameStatisticRepository.updateGameStatics(current.recordGame(attempts, status))
         }
     }
 
