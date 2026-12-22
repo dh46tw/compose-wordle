@@ -10,10 +10,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import tw.dh46.compose.wordle.MainDispatcherRule
-import tw.dh46.compose.wordle.data.model.GameState
-import tw.dh46.compose.wordle.data.model.GameStatistics
-import tw.dh46.compose.wordle.data.model.GameStatus
-import tw.dh46.compose.wordle.data.model.LetterState
+import tw.dh46.compose.wordle.domain.model.GameState
+import tw.dh46.compose.wordle.domain.model.GameStatistics
+import tw.dh46.compose.wordle.domain.model.GameStatus
+import tw.dh46.compose.wordle.domain.model.LetterState
 import tw.dh46.compose.wordle.data.repository.GameStatisticRepository
 import tw.dh46.compose.wordle.data.repository.WordRepository
 import tw.dh46.compose.wordle.ui.game.Dialog

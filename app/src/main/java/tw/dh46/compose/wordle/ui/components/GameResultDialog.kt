@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import tw.dh46.compose.wordle.R
-import tw.dh46.compose.wordle.data.model.GameStatistics
+import tw.dh46.compose.wordle.domain.model.GameStatistics
 import tw.dh46.compose.wordle.ui.theme.ComposewordleandroidTheme
 import tw.dh46.compose.wordle.ui.theme.LocalWordleColors
 

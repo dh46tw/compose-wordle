@@ -23,7 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import tw.dh46.compose.wordle.data.model.LetterState
+import tw.dh46.compose.wordle.domain.model.LetterState
 import tw.dh46.compose.wordle.ui.theme.ComposewordleandroidTheme
 import tw.dh46.compose.wordle.ui.theme.LocalWordleColors
 

@@ -1,4 +1,4 @@
-package tw.dh46.compose.wordle.data.model
+package tw.dh46.compose.wordle.domain.model
 
 import kotlin.math.roundToInt
 

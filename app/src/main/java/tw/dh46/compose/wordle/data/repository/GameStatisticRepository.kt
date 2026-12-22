@@ -9,7 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import tw.dh46.compose.wordle.data.model.GameStatistics
+import tw.dh46.compose.wordle.domain.model.GameStatistics
 
 /**
  *  Created by danielhuang on 2025/3/11

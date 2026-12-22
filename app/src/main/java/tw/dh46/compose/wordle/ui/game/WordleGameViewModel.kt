@@ -14,13 +14,13 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import tw.dh46.compose.wordle.data.model.GameState
-import tw.dh46.compose.wordle.data.model.GameStatistics
-import tw.dh46.compose.wordle.data.model.GameStatus
 import tw.dh46.compose.wordle.data.repository.GameStatisticRepository
 import tw.dh46.compose.wordle.data.repository.WordRepository
 import tw.dh46.compose.wordle.domain.SubmitResult
 import tw.dh46.compose.wordle.domain.WordleEngine
+import tw.dh46.compose.wordle.domain.model.GameState
+import tw.dh46.compose.wordle.domain.model.GameStatistics
+import tw.dh46.compose.wordle.domain.model.GameStatus
 import javax.inject.Inject
 
 /**

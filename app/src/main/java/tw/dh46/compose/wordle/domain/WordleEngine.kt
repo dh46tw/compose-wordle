@@ -1,10 +1,10 @@
 package tw.dh46.compose.wordle.domain
 
-import tw.dh46.compose.wordle.data.model.GameState
-import tw.dh46.compose.wordle.data.model.GameStatus
-import tw.dh46.compose.wordle.data.model.Letter
-import tw.dh46.compose.wordle.data.model.LetterState
-import tw.dh46.compose.wordle.data.model.Word
+import tw.dh46.compose.wordle.domain.model.GameState
+import tw.dh46.compose.wordle.domain.model.GameStatus
+import tw.dh46.compose.wordle.domain.model.Letter
+import tw.dh46.compose.wordle.domain.model.LetterState
+import tw.dh46.compose.wordle.domain.model.Word
 
 /**
  *  Created by danielhuang on 2026/12/18

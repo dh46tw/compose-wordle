@@ -1,9 +1,9 @@
 package tw.dh46.compose.wordle.domain
 
-import tw.dh46.compose.wordle.data.model.GameState
-import tw.dh46.compose.wordle.data.model.GameStatus
-import tw.dh46.compose.wordle.data.model.LetterState
-import tw.dh46.compose.wordle.data.model.Word
+import tw.dh46.compose.wordle.domain.model.GameState
+import tw.dh46.compose.wordle.domain.model.GameStatus
+import tw.dh46.compose.wordle.domain.model.LetterState
+import tw.dh46.compose.wordle.domain.model.Word
 
 fun buildShareText(title: String, gameState: GameState): String {
     val attempts = if (gameState.status == GameStatus.WON) {

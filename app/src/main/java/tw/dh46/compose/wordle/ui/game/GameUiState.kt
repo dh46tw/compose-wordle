@@ -1,6 +1,6 @@
 package tw.dh46.compose.wordle.ui.game
 
-import tw.dh46.compose.wordle.data.model.GameState
+import tw.dh46.compose.wordle.domain.model.GameState
 
 /**
  *  Created by danielhuang on 2026/12/18

@@ -3,7 +3,7 @@ package tw.dh46.compose.wordle.domain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
-import tw.dh46.compose.wordle.data.model.GameState
+import tw.dh46.compose.wordle.domain.model.GameState
 
 class ShareTextBuilderTest {
 

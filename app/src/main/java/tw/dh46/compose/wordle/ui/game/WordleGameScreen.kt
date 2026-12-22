@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.collectLatest
 import tw.dh46.compose.wordle.R
-import tw.dh46.compose.wordle.data.model.GameState
+import tw.dh46.compose.wordle.domain.model.GameState
 import tw.dh46.compose.wordle.domain.buildShareText
 import tw.dh46.compose.wordle.ui.components.GameBoard
 import tw.dh46.compose.wordle.ui.components.GameResultDialog

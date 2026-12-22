@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import tw.dh46.compose.wordle.data.model.Word
+import tw.dh46.compose.wordle.domain.model.Word
 
 /**
  *  Created by danielhuang on 2025/3/5

@@ -1,4 +1,4 @@
-package tw.dh46.compose.wordle.data.model
+package tw.dh46.compose.wordle.domain.model
 
 /**
  * Created by danielhuang on 2025/3/5
