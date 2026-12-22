@@ -504,6 +504,38 @@ class WordleGameViewModelTest {
         Assert.assertTrue(viewModel.uiState.value.dialog is Dialog.Result)
     }
 
+    @Test
+    fun `given game is finished, when onSubmit, then should show game stats without changes`() {
+        // Arrange
+        val fakeStatisticRepository = FakeGameStatisticRepository()
+        val viewModel = initViewModel(
+            "HELLO",
+            statisticRepository = fakeStatisticRepository
+        )
+        viewModel.typeIn("HELLO")
+        viewModel.onSubmit()
+        viewModel.clearDialog()
+
+        // Act
+        viewModel.onSubmit()
+        assertEquals(1, fakeStatisticRepository.updateCount)
+        assertEquals(Dialog.Result(true), viewModel.uiState.value.dialog)
+    }
+
+    @Test
+    fun `given game is in progress, when requestShowStatistics, should show dialog without restart ui`() {
+        // Arrange
+        val fakeStatisticRepository = FakeGameStatisticRepository()
+        val viewModel = initViewModel(
+            "HELLO",
+            statisticRepository = fakeStatisticRepository
+        )
+
+        viewModel.requestShowStatistics()
+
+        assertEquals(Dialog.Result(false), viewModel.uiState.value.dialog)
+    }
+
     // ----------------------- restartGame -----------------------
 
     @Test

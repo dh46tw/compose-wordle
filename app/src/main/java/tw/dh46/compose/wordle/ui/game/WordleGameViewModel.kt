@@ -86,6 +86,9 @@ class WordleGameViewModel @Inject constructor(
             is SubmitResult.NotInWordList -> {
 
             }
+            is SubmitResult.GameAlreadyFinished -> {
+                requestShowStatistics()
+            }
         }
     }
 
@@ -115,7 +118,7 @@ class WordleGameViewModel @Inject constructor(
 
     fun requestShowStatistics() {
         _uiState.update { state ->
-            state.copy(dialog = Dialog.Result(false))
+            state.copy(dialog = Dialog.Result(state.gameState.isFinished))
         }
     }
 

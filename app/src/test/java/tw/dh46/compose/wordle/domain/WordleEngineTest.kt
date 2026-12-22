@@ -20,9 +20,9 @@ class WordleEngineTest {
             currentGuess = "HELLO"
         )
 
-        val resultState = submitSuccess(state)
+        val result = WordleEngine.submit(state) { true }
 
-        Assert.assertEquals(state, resultState)
+        Assert.assertEquals(SubmitResult.GameAlreadyFinished, result)
     }
 
     @Test

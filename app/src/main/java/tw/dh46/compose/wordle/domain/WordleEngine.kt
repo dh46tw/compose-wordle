@@ -35,7 +35,7 @@ object WordleEngine {
     }
 
     fun submit(gameState: GameState, isInWordList: (String) -> Boolean): SubmitResult {
-        if (gameState.isFinished) return SubmitResult.Success(gameState)
+        if (gameState.isFinished) return SubmitResult.GameAlreadyFinished
 
         val currentGuess = gameState.currentGuess
         if (currentGuess.length != GameState.LETTER_COUNT) return SubmitResult.InvalidWordLength
@@ -177,6 +177,7 @@ object WordleEngine {
 }
 
 sealed interface SubmitResult {
+    data object GameAlreadyFinished : SubmitResult
     data object InvalidWordLength : SubmitResult
     data object NotInWordList : SubmitResult
     data class Success(val gameState: GameState) : SubmitResult
