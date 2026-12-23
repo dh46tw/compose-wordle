@@ -11,7 +11,6 @@
     <string name="settings">設定</string>
     <string name="settings_dark_mode">深色模式</string>
     <string name="settings_statistics">統計資料</string>
-    <string name="settings_edit_words">編輯題庫</string>
 
     <string name="statistics_distribution">猜測分布</string>
     <string name="statistics_game_count">局數</string>

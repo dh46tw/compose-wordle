@@ -12,7 +12,6 @@ import kotlin.math.roundToInt
  * @property guessDistribution Distribution of guesses
  * @property winStreak Current win streak
  * @property maxStreak Maximum win streak
- * @constructor Create empty Game statics
  */
 data class GameStatistics(
     val wins: Int = 0,

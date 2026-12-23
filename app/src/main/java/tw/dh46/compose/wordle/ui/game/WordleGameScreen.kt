@@ -57,7 +57,7 @@ fun WordleGameScreen(
 ) {
     val gameUiState by viewModel.uiState.collectAsState()
 
-    val gameStatics by viewModel.gameStatistics.collectAsState()
+    val gameStatistics by viewModel.gameStatistics.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -84,7 +84,7 @@ fun WordleGameScreen(
 
         is Dialog.Result -> {
             GameResultDialog(
-                gameStatistics = gameStatics,
+                gameStatistics = gameStatistics,
                 isFinished = dialog.showShareUi,
                 onDismiss = {
                     viewModel.clearDialog()

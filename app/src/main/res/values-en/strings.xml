@@ -10,7 +10,6 @@
     <string name="settings">Settings</string>
     <string name="settings_dark_mode">Dark Mode</string>
     <string name="settings_statistics">Statistics</string>
-    <string name="settings_edit_words">Edit Words</string>
 
     <string name="statistics_distribution">Guess Distribution</string>
     <string name="statistics_game_count">Played</string>
