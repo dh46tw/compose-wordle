@@ -8,6 +8,7 @@ import tw.dh46.compose.wordle.domain.model.GameState
 data class GameUiState(
     val gameState: GameState,
     val dialog: Dialog = Dialog.None,
+    val isLoading: Boolean = true,
 )
 
 sealed interface Dialog {

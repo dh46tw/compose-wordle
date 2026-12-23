@@ -11,26 +11,23 @@ interface WordRepository {
      * 取得隨機單字
      * @return
      */
-    fun getRandomWord(): String
+    suspend fun getRandomWord(): String
 
     /**
      * 是否為有效單字
      * @return
      */
-    fun isValidWord(userWord: String): Boolean
+    suspend fun isValidWord(userWord: String): Boolean
 }
 
 class WordRepositoryImpl @Inject constructor(private val wordsSource: WordSource): WordRepository {
 
-    override fun getRandomWord(): String {
+    override suspend fun getRandomWord(): String {
         return wordsSource.getWords().random()
     }
 
-    override fun isValidWord(userWord: String): Boolean {
-        if (userWord.isEmpty()) {
-            return false
-        }
-        return wordsSource.getWords().contains(userWord.uppercase())
+    override suspend fun isValidWord(userWord: String): Boolean {
+        return userWord.isNotEmpty() && wordsSource.getWords().contains(userWord.uppercase())
     }
 
 }

@@ -31,9 +31,7 @@ class WordleGameViewModel @Inject constructor(
     private val gameStatisticRepository: GameStatisticRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(
-        GameUiState(GameState(targetWord = repository.getRandomWord()))
-    )
+    private val _uiState = MutableStateFlow(GameUiState(GameState()))
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
     private val _uiEvent = Channel<GameEvent>(Channel.BUFFERED)
@@ -46,58 +44,65 @@ class WordleGameViewModel @Inject constructor(
     )
     val gameStatistics: StateFlow<GameStatistics> = _gameStatistics
 
+    init {
+        restartGame()
+    }
+
     fun onKeyPressed(letter: Char) {
         _uiState.update { state ->
+            if (state.isLoading) return@update state
             state.copy(gameState = WordleEngine.type(state.gameState, letter))
         }
     }
 
     fun onDelete() {
         _uiState.update { state ->
+            if (state.isLoading) return@update state
             state.copy(gameState = WordleEngine.delete(state.gameState))
         }
     }
 
     fun onSubmit() {
-        val currentState = _uiState.value.gameState
-        val result = WordleEngine.submit(
-            gameState = currentState,
-            isInWordList = repository::isValidWord
-        )
+        viewModelScope.launch {
+            if (_uiState.value.isLoading) return@launch
 
-        when (result) {
-            is SubmitResult.Success -> {
-                val newGameState = result.gameState
-                val dialog = if (newGameState.status != GameStatus.IN_PROGRESS) {
-                    Dialog.Result(true)
-                } else {
-                    Dialog.None
-                }
-                updateGameStatistics(
-                    attempts = newGameState.guessedWords.size,
-                    status = newGameState.status
-                )
-                _uiState.update { state ->
-                    state.copy(
-                        gameState = newGameState,
-                        dialog = dialog
+            val currentState = _uiState.value.gameState
+            val isInWordList = repository.isValidWord(currentState.currentGuess)
+            val result = WordleEngine.submit(
+                gameState = currentState,
+                isInWordList = { isInWordList }
+            )
+
+            when (result) {
+                is SubmitResult.Success -> {
+                    val newGameState = result.gameState
+                    val dialog = if (newGameState.status != GameStatus.IN_PROGRESS) {
+                        Dialog.Result(true)
+                    } else {
+                        Dialog.None
+                    }
+                    updateGameStatistics(
+                        attempts = newGameState.guessedWords.size,
+                        status = newGameState.status
                     )
+                    _uiState.update { state ->
+                        state.copy(
+                            gameState = newGameState,
+                            dialog = dialog
+                        )
+                    }
                 }
-            }
 
-            is SubmitResult.InvalidWordLength -> {
-                viewModelScope.launch {
+                is SubmitResult.InvalidWordLength -> {
                     _uiEvent.send(GameEvent.NotEnoughLetters)
                 }
-            }
 
-            is SubmitResult.NotInWordList -> {
-                viewModelScope.launch {
+                is SubmitResult.NotInWordList -> {
                     _uiEvent.send(GameEvent.NotInWordList)
                 }
-            }
-            is SubmitResult.GameAlreadyFinished -> {
-                requestShowStatistics()
+                is SubmitResult.GameAlreadyFinished -> {
+                    requestShowStatistics()
+                }
             }
         }
     }
@@ -111,11 +116,18 @@ class WordleGameViewModel @Inject constructor(
     }
 
     fun restartGame() {
-        _uiState.update { state ->
-            state.copy(
-                gameState = GameState(targetWord = repository.getRandomWord()),
-                dialog = Dialog.None
-            )
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isLoading = true)
+            }
+            val targetWord = repository.getRandomWord()
+            _uiState.update { state ->
+                state.copy(
+                    gameState = GameState(targetWord = targetWord),
+                    dialog = Dialog.None,
+                    isLoading = false
+                )
+            }
         }
     }
 

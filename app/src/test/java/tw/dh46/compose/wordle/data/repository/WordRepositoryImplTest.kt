@@ -1,31 +1,28 @@
 package tw.dh46.compose.wordle.data.repository
 
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertThrows
+import org.junit.Before
 import org.junit.Test
 import tw.dh46.compose.wordle.data.source.WordSource
+import kotlin.test.assertFailsWith
 
 /**
  *  Created by danielhuang on 2025/3/5
  */
 class WordRepositoryImplTest {
 
+    private lateinit var repository: WordRepository
 
-    private fun getWordSource(): WordSource {
-        return object : WordSource {
-            override fun getWords(): List<String> {
-                return listOf("HELLO", "WORLD")
-            }
-        }
+    @Before
+    fun setup() {
+        val wordsSource = createFakeSource(hashSetOf("HELLO","WORLD"))
+        repository = WordRepositoryImpl(wordsSource)
     }
 
     @Test
-    fun `getRandomWord should not be empty`() {
-        // Arrange
-        val wordSource = getWordSource()
-        val repository = WordRepositoryImpl(wordSource)
-
+    fun `getRandomWord should not be empty`() = runTest {
         // Act
         val word = repository.getRandomWord()
 
@@ -34,9 +31,12 @@ class WordRepositoryImplTest {
     }
 
     @Test
-    fun `getRandomWord should return word from source`() {
+    fun `getRandomWord should return word from source`() = runTest {
         // Arrange
-        val wordSource = getWordSource()
+        val wordSource = createFakeSource(hashSetOf(
+            "HELLO",
+            "WORLD"
+        ))
         val repository = WordRepositoryImpl(wordSource)
 
         // Act
@@ -47,17 +47,13 @@ class WordRepositoryImplTest {
     }
 
     @Test
-    fun `getRandomWord should throw exception when source is empty`() {
+    fun `getRandomWord should throw exception when source is empty`() = runTest {
         // Arrange
-        val wordSource = object : WordSource {
-            override fun getWords(): List<String> {
-                return emptyList()
-            }
-        }
+        val wordSource = createFakeSource(hashSetOf())
         val repository = WordRepositoryImpl(wordSource)
 
         // Act
-        assertThrows(NoSuchElementException::class.java) {
+        assertFailsWith<NoSuchElementException> {
             repository.getRandomWord()
         }
     }
@@ -65,15 +61,7 @@ class WordRepositoryImplTest {
     // ---------------------------------------------------
 
     @Test
-    fun `isValidWord should return true if word is in source`() {
-        // Arrange
-        val wordSource = object : WordSource {
-            override fun getWords(): List<String> {
-                return listOf("HELLO")
-            }
-        }
-        val repository = WordRepositoryImpl(wordSource)
-
+    fun `isValidWord should return true if word is in source`() = runTest {
         // Assert
         val result = repository.isValidWord("HELLO")
 
@@ -82,32 +70,16 @@ class WordRepositoryImplTest {
     }
 
     @Test
-    fun `isValidWord should return false if word is not in source`() {
-        // Arrange
-        val wordSource = object : WordSource {
-            override fun getWords(): List<String> {
-                return listOf("HELLO")
-            }
-        }
-        val repository = WordRepositoryImpl(wordSource)
-
+    fun `isValidWord should return false if word is not in source`() = runTest {
         // Assert
-        val result = repository.isValidWord("WORLD")
+        val result = repository.isValidWord("AAAAA")
 
         // Assert
         assertFalse(result)
     }
 
     @Test
-    fun `isValidWord should return false if word is empty`() {
-        // Arrange
-        val wordSource = object : WordSource {
-            override fun getWords(): List<String> {
-                return listOf("HELLO")
-            }
-        }
-        val repository = WordRepositoryImpl(wordSource)
-
+    fun `isValidWord should return false if word is empty`() = runTest {
         // Assert
         val result = repository.isValidWord("")
 
@@ -116,19 +88,23 @@ class WordRepositoryImplTest {
     }
 
     @Test
-    fun `isValidWord is not case sensitive`() {
-        // Arrange
-        val wordSource = object : WordSource {
-            override fun getWords(): List<String> {
-                return listOf("HELLO")
-            }
-        }
-        val repository = WordRepositoryImpl(wordSource)
-
+    fun `isValidWord is not case sensitive`() = runTest {
         // Assert
         val result = repository.isValidWord("hello")
 
         // Assert
         Assert.assertTrue(result)
+    }
+
+    // ---------------------- helpers ---------------------
+
+    private fun createFakeSource(
+        wordSet: HashSet<String>
+    ): WordSource {
+        return object : WordSource {
+            override suspend fun getWords(): HashSet<String> {
+                return wordSet
+            }
+        }
     }
 }

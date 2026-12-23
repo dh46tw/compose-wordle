@@ -5,5 +5,5 @@ package tw.dh46.compose.wordle.data.source
  */
 interface WordSource {
 
-    fun getWords(): List<String>
+    suspend fun getWords(): Set<String>
 }

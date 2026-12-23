@@ -76,4 +76,5 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
     testImplementation(libs.turbine)
+    testImplementation(kotlin("test"))
 }

@@ -1,6 +1,7 @@
 package tw.dh46.compose.wordle.ui
 
 import app.cash.turbine.test
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -37,10 +38,10 @@ class WordleGameViewModelTest {
         override fun getGameStatistics(): Flow<GameStatistics> = statistics
         override suspend fun recordGame(
             attempts: Int,
-            gameStatus: GameStatus
+            status: GameStatus
         ) {
             updateCount++
-            statistics.value = statistics.value.recordGame(attempts, gameStatus)
+            statistics.value = statistics.value.recordGame(attempts, status)
         }
     }
 
@@ -48,13 +49,16 @@ class WordleGameViewModelTest {
         targetWord: String,
         wordList: List<String> = listOf("HELLO", "WORLD"),
         statisticRepository: GameStatisticRepository = FakeGameStatisticRepository(),
+        gate: CompletableDeferred<Unit> = CompletableDeferred(Unit)
     ): WordleGameViewModel {
         val fakeRepository = object : WordRepository {
-            override fun getRandomWord(): String {
+            override suspend fun getRandomWord(): String {
+                gate.await()
                 return targetWord
             }
 
-            override fun isValidWord(userWord: String): Boolean {
+            override suspend fun isValidWord(userWord: String): Boolean {
+                gate.await()
                 return wordList.contains(userWord)
             }
         }
@@ -118,6 +122,40 @@ class WordleGameViewModelTest {
     }
 
     // ----------------------- onSubmit -----------------------
+
+    @Test
+    fun `onSubmit when words are loading, then input should be ignored`() {
+        // Arrange
+        val gate = CompletableDeferred<Unit>()
+        val viewModel = initViewModel("WORLD", gate = gate)
+
+        // Act
+        viewModel.typeIn("HELLO")
+        viewModel.onSubmit()
+
+        // Assert
+        val gameState = viewModel.uiState.value.gameState
+        assertEquals("", gameState.currentGuess)
+        assertEquals(0, gameState.guessedWords.size)
+    }
+
+    @Test
+    fun `given user submitted while loading, when words are loaded, then game is winnable`() {
+        // Arrange
+        val gate = CompletableDeferred<Unit>()
+        val viewModel = initViewModel("WORLD", gate = gate)
+        viewModel.typeIn("WORLD")
+        viewModel.onSubmit()
+
+        // Act
+        gate.complete(Unit)
+        viewModel.typeIn("WORLD")
+        viewModel.onSubmit()
+
+        // Assert
+        val gameState = viewModel.uiState.value.gameState
+        assertEquals(GameStatus.WON, gameState.status)
+    }
 
     @Test
     fun `onSubmit when currentGuess is empty should not do anything`() {
