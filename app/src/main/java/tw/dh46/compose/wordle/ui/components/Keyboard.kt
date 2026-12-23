@@ -6,9 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,7 +23,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import tw.dh46.compose.wordle.domain.model.LetterState
@@ -50,64 +52,106 @@ fun Keyboard(
     onSubmit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val haptic = LocalHapticFeedback.current
-
-    val keyRows = listOf(
-        "QWERTYUIOP".toList(),
-        "ASDFGHJKL".toList(),
-        "ZXCVBNM".toList()
-    )
-
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(4.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        keyRows.forEachIndexed { index, chars ->
-            val isLastRow = index == keyRows.size - 1
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                if (isLastRow) {
-                    KeyboardKey('✓', LetterState.UNUSED, {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onSubmit()
-                    }, isWide = true)
-                }
-                chars.forEach { char ->
-                    KeyboardKey(
-                        key = char,
-                        state = keyboardState[char] ?: LetterState.UNUSED,
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onKeyPressed(it)
-                        })
-                }
-
-                if (isLastRow) {
-                    KeyboardKey('⌫', LetterState.UNUSED, {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onDelete()
-                    }, isWide = true)
-                }
-            }
+        KeyboardRow {
+            LetterKeys("QWERTYUIOP", keyboardState, onKeyPressed)
+        }
+        KeyboardRow {
+            Spacer(Modifier.weight(0.5f))
+            LetterKeys("ASDFGHJKL", keyboardState, onKeyPressed)
+            Spacer(Modifier.weight(0.5f))
+        }
+        KeyboardRow {
+            ActionKey('✓', onSubmit)
+            LetterKeys("ZXCVBNM", keyboardState, onKeyPressed)
+            ActionKey('⌫', onDelete)
         }
     }
 }
 
-@Preview
 @Composable
-fun KeyboardLightPreview() {
-    ComposewordleandroidTheme(darkTheme = false) { KeyboardSample() }
+private fun KeyboardRow(content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        content = content
+    )
 }
 
-@Preview
 @Composable
-fun KeyboardDarkPreview() {
-    ComposewordleandroidTheme(darkTheme = true) { KeyboardSample() }
+private fun RowScope.LetterKeys(
+    letters: String,
+    keyboardState: Map<Char, LetterState>,
+    onKeyPressed: (Char) -> Unit
+) {
+    letters.forEach { letter ->
+        KeyboardKey(
+            key = letter,
+            state = keyboardState[letter] ?: LetterState.UNUSED,
+            onClick = onKeyPressed,
+            modifier = Modifier.weight(1f)
+        )
+    }
 }
+
+@Composable
+private fun RowScope.ActionKey(symbol: Char, onClick: () -> Unit) {
+    KeyboardKey(
+        key = symbol,
+        state = LetterState.UNUSED,
+        onClick = { onClick() },
+        modifier = Modifier.weight(1.5f)
+    )
+}
+
+@Composable
+fun KeyboardKey(
+    key: Char,
+    state: LetterState,
+    onClick: (Char) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LocalWordleColors.current
+    val haptic = LocalHapticFeedback.current
+
+    val backgroundColor = when (state) {
+        LetterState.CORRECT -> colors.correct
+        LetterState.PRESENT -> colors.present
+        LetterState.ABSENT -> colors.absent
+        LetterState.UNUSED -> colors.unused
+    }
+
+    val textColor = if (state == LetterState.UNUSED) colors.onUnused else colors.onColored
+    val keyShape = RoundedCornerShape(4.dp)
+
+    Box(
+        modifier = modifier
+            .height(48.dp)
+            .clip(shape = keyShape)
+            .background(backgroundColor, shape = keyShape)
+            .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onClick(key)
+            }
+            .padding(4.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = key.toString().uppercase(),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = textColor,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+// ----------------- Preview -----------------
 
 @Composable
 private fun KeyboardSample() {
@@ -146,44 +190,16 @@ private fun KeyboardSample() {
     )
 }
 
+@Preview(widthDp = 360)
 @Composable
-fun KeyboardKey(
-    key: Char,
-    state: LetterState,
-    onClick: (Char) -> Unit,
-    modifier: Modifier = Modifier,
-    isWide: Boolean = false
-) {
-    val colors = LocalWordleColors.current
+fun KeyboardLightPreview() {
+    ComposewordleandroidTheme(darkTheme = false) { KeyboardSample() }
+}
 
-    val backgroundColor = when (state) {
-        LetterState.CORRECT -> colors.correct
-        LetterState.PRESENT -> colors.present
-        LetterState.ABSENT -> colors.absent
-        LetterState.UNUSED -> colors.unused
-    }
-
-    val textColor = if (state == LetterState.UNUSED) colors.onUnused else colors.onColored
-    val keyShape = RoundedCornerShape(4.dp)
-    val keySize = if (isWide) DpSize(60.dp, 48.dp) else DpSize(36.dp, 48.dp)
-
-    Box(
-        modifier = modifier
-            .size(keySize)
-            .clip(shape = keyShape)
-            .background(backgroundColor, shape = keyShape)
-            .padding(4.dp)
-            .clickable { onClick(key) },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = key.toString().uppercase(),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = textColor,
-            textAlign = TextAlign.Center
-        )
-    }
+@Preview
+@Composable
+fun KeyboardDarkPreview() {
+    ComposewordleandroidTheme(darkTheme = true) { KeyboardSample() }
 }
 
 @Preview
@@ -192,6 +208,7 @@ fun KeyboardKeyPreview() {
     KeyboardKey(
         key = 'A',
         state = LetterState.UNUSED,
-        onClick = {}
+        onClick = {},
+        modifier = Modifier.width(36.dp)
     )
 }
