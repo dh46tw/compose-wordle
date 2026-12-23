@@ -1,15 +1,15 @@
 package tw.dh46.compose.wordle.data.repository
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import tw.dh46.compose.wordle.domain.model.GameStatistics
+import tw.dh46.compose.wordle.domain.model.GameStatus
 
 /**
  *  Created by danielhuang on 2025/3/11
@@ -17,8 +17,7 @@ import tw.dh46.compose.wordle.domain.model.GameStatistics
 interface GameStatisticRepository {
 
     fun getGameStatistics(): Flow<GameStatistics>
-
-    suspend fun updateGameStatics(gameStatistics: GameStatistics)
+    suspend fun recordGame(attempts: Int, status: GameStatus)
 
 }
 
@@ -59,16 +58,22 @@ class GameStatisticRepositoryImpl(private val dataStore: DataStore<Preferences>)
         }
     }
 
-    override suspend fun updateGameStatics(gameStatistics: GameStatistics) {
-        withContext(Dispatchers.IO) {
-            dataStore.edit {
-                it[PreferencesKeys.WINS] = gameStatistics.wins
-                it[PreferencesKeys.GAMES] = gameStatistics.games
-                it[PreferencesKeys.GUESS_DISTRIBUTION] =
-                    gameStatistics.guessDistribution.joinToString(",")
-                it[PreferencesKeys.WIN_STREAK] = gameStatistics.winStreak
-                it[PreferencesKeys.MAX_STREAK] = gameStatistics.maxStreak
-            }
+    override suspend fun recordGame(
+        attempts: Int,
+        status: GameStatus
+    ) {
+        dataStore.edit { prefs ->
+            val updated = mapPreferencesToData(prefs).recordGame(attempts, status)
+            prefs.writeGameStatistics(updated)
         }
+    }
+
+    private fun MutablePreferences.writeGameStatistics(updated: GameStatistics) {
+        this[PreferencesKeys.WINS] = updated.wins
+        this[PreferencesKeys.GAMES] = updated.games
+        this[PreferencesKeys.GUESS_DISTRIBUTION] =
+            updated.guessDistribution.joinToString(",")
+        this[PreferencesKeys.WIN_STREAK] = updated.winStreak
+        this[PreferencesKeys.MAX_STREAK] = updated.maxStreak
     }
 }

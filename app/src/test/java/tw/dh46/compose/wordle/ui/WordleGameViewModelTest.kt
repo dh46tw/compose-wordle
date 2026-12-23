@@ -10,12 +10,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import tw.dh46.compose.wordle.MainDispatcherRule
+import tw.dh46.compose.wordle.data.repository.GameStatisticRepository
+import tw.dh46.compose.wordle.data.repository.WordRepository
 import tw.dh46.compose.wordle.domain.model.GameState
 import tw.dh46.compose.wordle.domain.model.GameStatistics
 import tw.dh46.compose.wordle.domain.model.GameStatus
 import tw.dh46.compose.wordle.domain.model.LetterState
-import tw.dh46.compose.wordle.data.repository.GameStatisticRepository
-import tw.dh46.compose.wordle.data.repository.WordRepository
 import tw.dh46.compose.wordle.ui.game.Dialog
 import tw.dh46.compose.wordle.ui.game.GameEvent
 import tw.dh46.compose.wordle.ui.game.WordleGameViewModel
@@ -35,10 +35,12 @@ class WordleGameViewModelTest {
             private set
 
         override fun getGameStatistics(): Flow<GameStatistics> = statistics
-
-        override suspend fun updateGameStatics(gameStatistics: GameStatistics) {
+        override suspend fun recordGame(
+            attempts: Int,
+            gameStatus: GameStatus
+        ) {
             updateCount++
-            statistics.value = gameStatistics
+            statistics.value = statistics.value.recordGame(attempts, gameStatus)
         }
     }
 

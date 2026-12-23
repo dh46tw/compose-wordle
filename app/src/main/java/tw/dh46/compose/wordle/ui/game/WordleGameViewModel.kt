@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -103,18 +102,11 @@ class WordleGameViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Update game statics
-     *
-     * @param attempts
-     * @param status
-     */
     private fun updateGameStatistics(attempts: Int, status: GameStatus) {
         if (status == GameStatus.IN_PROGRESS) return
 
         viewModelScope.launch {
-            val current = gameStatisticRepository.getGameStatistics().first()
-            gameStatisticRepository.updateGameStatics(current.recordGame(attempts, status))
+            gameStatisticRepository.recordGame(attempts, status)
         }
     }
 
