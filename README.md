@@ -1,6 +1,6 @@
 # Compose Wordle
 
-[![CI](https://github.com/dh-46/compose-wordle/actions/workflows/ci.yml/badge.svg)](https://github.com/dh-46/compose-wordle/actions/workflows/ci.yml)
+[![CI](https://github.com/dh46tw/compose-wordle/actions/workflows/ci.yml/badge.svg)](https://github.com/dh46tw/compose-wordle/actions/workflows/ci.yml)
 
 A Wordle-style word game for Android, built with Jetpack Compose as a learning project.
 
