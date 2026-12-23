@@ -139,7 +139,7 @@ private fun WordleGameContent(
         CenterAlignedTopAppBar(title = {
             Text(
                 stringResource(R.string.app_name),
-                fontSize = 28.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.Bold
             )
         }, navigationIcon = {
