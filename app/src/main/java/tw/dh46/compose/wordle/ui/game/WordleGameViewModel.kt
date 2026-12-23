@@ -1,8 +1,10 @@
 package tw.dh46.compose.wordle.ui.game
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +30,8 @@ import javax.inject.Inject
 @HiltViewModel
 class WordleGameViewModel @Inject constructor(
     private val repository: WordRepository,
-    private val gameStatisticRepository: GameStatisticRepository
+    private val gameStatisticRepository: GameStatisticRepository,
+    private val stateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(GameUiState(GameState()))
@@ -44,8 +47,21 @@ class WordleGameViewModel @Inject constructor(
     )
     val gameStatistics: StateFlow<GameStatistics> = _gameStatistics
 
+    private var submitJob: Job? = null
+
     init {
-        restartGame()
+        val savedGame = restoreFromSaveStateHandle(stateHandle)
+        if (savedGame == null) {
+            restartGame()
+        } else {
+            _uiState.update {
+                it.copy(
+                    gameState = savedGame,
+                    dialog = resolveDialog(savedGame.status),
+                    isLoading = false
+                )
+            }
+        }
     }
 
     fun onKeyPressed(letter: Char) {
@@ -63,7 +79,9 @@ class WordleGameViewModel @Inject constructor(
     }
 
     fun onSubmit() {
-        viewModelScope.launch {
+        if (submitJob?.isActive == true) return
+
+        submitJob = viewModelScope.launch {
             if (_uiState.value.isLoading) return@launch
 
             val currentState = _uiState.value.gameState
@@ -76,15 +94,12 @@ class WordleGameViewModel @Inject constructor(
             when (result) {
                 is SubmitResult.Success -> {
                     val newGameState = result.gameState
-                    val dialog = if (newGameState.status != GameStatus.IN_PROGRESS) {
-                        Dialog.Result(true)
-                    } else {
-                        Dialog.None
-                    }
+                    val dialog = resolveDialog(newGameState.status)
                     updateGameStatistics(
                         attempts = newGameState.guessedWords.size,
                         status = newGameState.status
                     )
+                    saveStateHandle(newGameState)
                     _uiState.update { state ->
                         state.copy(
                             gameState = newGameState,
@@ -100,11 +115,20 @@ class WordleGameViewModel @Inject constructor(
                 is SubmitResult.NotInWordList -> {
                     _uiEvent.send(GameEvent.NotInWordList)
                 }
+
                 is SubmitResult.GameAlreadyFinished -> {
                     requestShowStatistics()
                 }
             }
         }
+    }
+
+    private fun resolveDialog(
+        status: GameStatus
+    ): Dialog = if (status != GameStatus.IN_PROGRESS) {
+        Dialog.Result(true)
+    } else {
+        Dialog.None
     }
 
     private fun updateGameStatistics(attempts: Int, status: GameStatus) {
@@ -120,10 +144,11 @@ class WordleGameViewModel @Inject constructor(
             _uiState.update {
                 it.copy(isLoading = true)
             }
-            val targetWord = repository.getRandomWord()
+            val newGame = GameState(targetWord = repository.getRandomWord())
+            clearSavedStateHandle(savedStateHandle = stateHandle)
             _uiState.update { state ->
                 state.copy(
-                    gameState = GameState(targetWord = targetWord),
+                    gameState = newGame,
                     dialog = Dialog.None,
                     isLoading = false
                 )
@@ -141,5 +166,31 @@ class WordleGameViewModel @Inject constructor(
         _uiState.update { state ->
             state.copy(dialog = Dialog.None)
         }
+    }
+
+    private fun saveStateHandle(gameState: GameState) {
+        stateHandle[KEY_TARGET_WORD] = gameState.targetWord
+        val guessedWords: ArrayList<String> = arrayListOf()
+        gameState.guessedWords.forEach { guessedWords.add(it.getWord()) }
+        stateHandle[KEY_GUESSED_WORDS] = guessedWords
+    }
+
+    private fun restoreFromSaveStateHandle(savedStateHandle: SavedStateHandle): GameState? {
+        val target = savedStateHandle.get<String>(KEY_TARGET_WORD)
+        val guessedWords = savedStateHandle.get<ArrayList<String>>(KEY_GUESSED_WORDS)
+
+        if (target.isNullOrEmpty() || guessedWords.isNullOrEmpty()) return null
+
+        return WordleEngine.restore(target, guessedWords)
+    }
+
+    private fun clearSavedStateHandle(savedStateHandle: SavedStateHandle) {
+        savedStateHandle.remove<String>(KEY_TARGET_WORD)
+        savedStateHandle.remove<ArrayList<String>>(KEY_GUESSED_WORDS)
+    }
+
+    companion object {
+        const val KEY_TARGET_WORD = "targetWord"
+        const val KEY_GUESSED_WORDS = "guessedWords"
     }
 }

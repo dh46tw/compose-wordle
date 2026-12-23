@@ -13,6 +13,10 @@ Requires JDK 17 or later and the Android SDK (API 35). The app runs on Android 7
 ./gradlew testDebugUnitTest
 ```
 
+## Known limitations
+
+- An unfinished game survives the system reclaiming the app in the background, but not swiping the app away from the recents screen.
+
 ## Word list
 
 `app/src/main/assets/words.txt` contains the five-letter words, in upper case, from `words_alpha.txt` in [dwyl/english-words](https://github.com/dwyl/english-words), which is released into the public domain under the [Unlicense](https://github.com/dwyl/english-words/blob/master/LICENSE.md).

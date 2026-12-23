@@ -303,7 +303,74 @@ class WordleEngineTest {
         Assert.assertEquals("WORLD", newState.currentGuess)
     }
 
+    // ------------------------ restore --------------------------
+
+    @Test
+    fun `restore returns empty state with target when no guesses`() {
+        val restored = WordleEngine.restore("HELLO", emptyList())
+
+        Assert.assertEquals(GameState("HELLO"), restored)
+    }
+
+    @Test
+    fun `restore returns in progress state when game is in progress`() {
+        val initState = GameState(targetWord = "WORLD")
+        val first = submitSuccess(typeIn("HELLO", initState))
+        val second = submitSuccess(typeIn("LUNAR", first))
+
+        val restored = WordleEngine.restore(
+            target = second.targetWord,
+            guesses = second.guessedWords.map { it.getWord() }
+        )
+
+        Assert.assertEquals(second, restored)
+    }
+
+    @Test
+    fun `restore returns won state when game was won at last row`() {
+        var state = GameState(targetWord = "WORLD")
+
+        repeat(5) {
+            state = submitSuccess(typeIn("HELLO", state))
+        }
+
+        state = submitSuccess(typeIn("WORLD", state))
+
+        val restored = WordleEngine.restore(
+            target = state.targetWord,
+            guesses = state.guessedWords.map { it.getWord() }
+        )
+
+        Assert.assertEquals(state, restored)
+        Assert.assertEquals(GameStatus.WON, restored.status)
+    }
+
+    @Test
+    fun `restore returns lost state when game was lost at last row`() {
+        var state = GameState(targetWord = "WORLD")
+
+        repeat(6) {
+            state = submitSuccess(typeIn("HELLO", state))
+        }
+
+        val restored = WordleEngine.restore(
+            target = state.targetWord,
+            guesses = state.guessedWords.map { it.getWord() }
+        )
+
+        Assert.assertEquals(state, restored)
+        Assert.assertEquals(GameStatus.LOST, restored.status)
+    }
+
     // ------------------------ helper methods --------------------------
+
+    private fun typeIn(word: String, gameState: GameState): GameState {
+        var state = gameState
+        word.forEach {
+            state = WordleEngine.type(state, it)
+        }
+        return state
+    }
 
     private fun createGuessedWords(times: Int, guess: String): List<Word> {
         return List(times) { Word(guess) }

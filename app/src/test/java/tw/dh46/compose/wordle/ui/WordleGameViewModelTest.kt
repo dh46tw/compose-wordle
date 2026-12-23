@@ -1,5 +1,6 @@
 package tw.dh46.compose.wordle.ui
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
@@ -49,7 +50,8 @@ class WordleGameViewModelTest {
         targetWord: String,
         wordList: List<String> = listOf("HELLO", "WORLD"),
         statisticRepository: GameStatisticRepository = FakeGameStatisticRepository(),
-        gate: CompletableDeferred<Unit> = CompletableDeferred(Unit)
+        gate: CompletableDeferred<Unit> = CompletableDeferred(Unit),
+        savedStateHandle: SavedStateHandle = SavedStateHandle()
     ): WordleGameViewModel {
         val fakeRepository = object : WordRepository {
             override suspend fun getRandomWord(): String {
@@ -63,13 +65,30 @@ class WordleGameViewModelTest {
             }
         }
 
-        return WordleGameViewModel(fakeRepository, statisticRepository)
+        return WordleGameViewModel(
+            repository = fakeRepository,
+            gameStatisticRepository = statisticRepository,
+            stateHandle = savedStateHandle
+        )
     }
 
     private fun WordleGameViewModel.typeIn(word: String) {
         word.forEach {
             onKeyPressed(it)
         }
+    }
+
+    private fun createSavedStateHandle(
+        target: String? = null, guessedWords: ArrayList<String>? = null
+    ): SavedStateHandle {
+        val handle = SavedStateHandle()
+        if (!target.isNullOrEmpty()) {
+            handle[WordleGameViewModel.KEY_TARGET_WORD] = target
+        }
+        if (!guessedWords.isNullOrEmpty()) {
+            handle[WordleGameViewModel.KEY_GUESSED_WORDS] = guessedWords
+        }
+        return handle
     }
 
     // ----------------------- onKeyPressed -----------------------
@@ -623,5 +642,144 @@ class WordleGameViewModelTest {
             assertEquals(LetterState.UNUSED, letterState)
         }
         assertEquals(Dialog.None, viewModel.uiState.value.dialog)
+    }
+
+    // ----------------------- SavedStateHandle -----------------------
+
+    @Test
+    fun `init should start new game when savedStateHandle has no data`() {
+        val stateHandle = createSavedStateHandle()
+        val viewModel = initViewModel(targetWord = "WORLD", savedStateHandle = stateHandle)
+
+        assertEquals(
+            GameState("WORLD"),
+            viewModel.uiState.value.gameState
+        )
+    }
+
+    @Test
+    fun `init should restore in progress game state when savedStateHandle has data`() {
+        val stateHandle = createSavedStateHandle(
+            "HELLO",
+            arrayListOf("WORLD")
+        )
+        val viewModel = initViewModel(targetWord = "", savedStateHandle = stateHandle)
+
+        val gameState = viewModel.uiState.value.gameState
+        assertEquals(GameStatus.IN_PROGRESS, gameState.status)
+        assertEquals("HELLO", gameState.targetWord)
+        assertEquals(listOf("WORLD"), gameState.guessedWords.map { it.getWord() })
+    }
+
+    @Test
+    fun `init should restore won game state and show dialog when savedStateHandle has data`() {
+        val stateHandle = createSavedStateHandle(
+            "WORLD",
+            arrayListOf("WORLD")
+        )
+        val viewModel = initViewModel(targetWord = "", savedStateHandle = stateHandle)
+
+        val uiState = viewModel.uiState.value
+        val gameState = uiState.gameState
+        assertEquals(GameStatus.WON, gameState.status)
+        assertEquals("WORLD", gameState.targetWord)
+        assertEquals(listOf("WORLD"), gameState.guessedWords.map { it.getWord() })
+        assertEquals(Dialog.Result(true), uiState.dialog)
+    }
+
+    @Test
+    fun `init should restore lost game state and show dialog when savedStateHandle has data`() {
+        // Arrange
+        val target = "WORLD"
+        val guessedWords = arrayListOf("AAAAA", "AAAAA", "AAAAA", "AAAAA", "AAAAA", "AAAAA")
+        val stateHandle = createSavedStateHandle(target, guessedWords)
+
+        // Act
+        val viewModel = initViewModel(targetWord = "", savedStateHandle = stateHandle)
+
+        // Assert
+        val uiState = viewModel.uiState.value
+        val gameState = uiState.gameState
+        assertEquals(GameStatus.LOST, gameState.status)
+        assertEquals(target, gameState.targetWord)
+        assertEquals(guessedWords, gameState.guessedWords.map { it.getWord() })
+        assertEquals(Dialog.Result(true), uiState.dialog)
+    }
+
+    @Test
+    fun `init should restore finished game state without update statistics when savedStateHandle has data`() =
+        runTest {
+            val stateHandle = createSavedStateHandle(
+                "WORLD",
+                arrayListOf("WORLD")
+            )
+            val statisticsRepository = FakeGameStatisticRepository()
+            statisticsRepository.recordGame(1, GameStatus.WON)
+            val viewModel = initViewModel(
+                targetWord = "",
+                statisticRepository = statisticsRepository,
+                savedStateHandle = stateHandle
+            )
+
+            val uiState = viewModel.uiState.value
+            val gameState = uiState.gameState
+            assertEquals(GameStatus.WON, gameState.status)
+            assertEquals(1, statisticsRepository.updateCount)
+        }
+
+    @Test
+    fun `init should restore the game saved by previous viewModel after onSubmit`() {
+        // Arrange
+        val stateHandle = SavedStateHandle()
+        val previous = initViewModel(targetWord = "WORLD", savedStateHandle = stateHandle)
+        previous.typeIn("HELLO")
+        previous.onSubmit()
+
+        // Act
+        val restored = initViewModel(targetWord = "APPLE", savedStateHandle = stateHandle)
+
+        // Assert
+        val gameState = restored.uiState.value.gameState
+        assertEquals(listOf("HELLO"), gameState.guessedWords.map { it.getWord() })
+        assertEquals(previous.uiState.value.gameState, gameState)
+    }
+
+    @Test
+    fun `init should not restore the old game after restartGame`() {
+        // Arrange
+        val stateHandle = createSavedStateHandle("WORLD", arrayListOf("WORLD"))
+        val previous = initViewModel(targetWord = "HELLO", savedStateHandle = stateHandle)
+        assertEquals(GameStatus.WON, previous.uiState.value.gameState.status)
+
+        // Act
+        previous.restartGame()
+        val restored = initViewModel(targetWord = "HELLO", savedStateHandle = stateHandle)
+
+        // Assert
+        assertEquals(GameState("HELLO"), previous.uiState.value.gameState)
+        assertEquals(GameState("HELLO"), restored.uiState.value.gameState)
+    }
+
+    @Test
+    fun `given restored game and words are loading, when onSubmit twice, then should update statistics once`() {
+        // Arrange
+        val gate = CompletableDeferred<Unit>()
+        val statisticRepository = FakeGameStatisticRepository()
+        val viewModel = initViewModel(
+            targetWord = "",
+            statisticRepository = statisticRepository,
+            gate = gate,
+            savedStateHandle = createSavedStateHandle("WORLD", arrayListOf("HELLO"))
+        )
+        viewModel.typeIn("WORLD")
+
+        // Act
+        viewModel.onSubmit()
+        viewModel.onSubmit()
+        gate.complete(Unit)
+
+        // Assert
+        assertEquals(GameStatus.WON, viewModel.uiState.value.gameState.status)
+        assertEquals(1, statisticRepository.updateCount)
     }
 }

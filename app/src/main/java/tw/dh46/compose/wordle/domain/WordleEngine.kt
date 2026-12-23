@@ -64,6 +64,20 @@ object WordleEngine {
         )
     }
 
+    fun restore(target: String, guesses: List<String>): GameState {
+        return guesses.fold(GameState(targetWord = target)) { state, guess ->
+            val submitResult = submit(state.copy(currentGuess = guess)) { true }
+            when (submitResult) {
+                is SubmitResult.Success -> {
+                    submitResult.gameState
+                }
+                else -> {
+                    state
+                }
+            }
+        }
+    }
+
     // ---------------------------------------------------
 
     private fun resolveGameStatus(
